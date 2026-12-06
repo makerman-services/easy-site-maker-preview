@@ -518,11 +518,31 @@
       el('div', { class: 'plan' }, el('h2', { text: 'Free' }), el('p', { text: 'No cost' }),
         el('ul', {}, ['6 starting points', 'Tap to change words, colours and photos', 'Your free link to share', 'A small “Made with Easy Site Maker” note on your page'].map(function (x) { return el('li', { text: x }); }))),
       el('div', { class: 'plan' }, el('h2', {}, 'Pro ', el('span', { class: 'badge', text: 'Pro' })),
-        el('p', { style: 'font-size:22px;font-weight:800', text: 'A$1.00 (AUD) per month (placeholder test amount, price set by Marketing)' }),
         el('ul', {}, ['A Pay button that uses your own Stripe Payment Link', 'Use your own web address', '6 more starting points (cafe menu, tradie quotes, salon, classes, home for sale, clubs)', 'No “Made with” note on your page'].map(function (x) { return el('li', { text: x }); })),
-        el('p', { style: 'font-weight:700', text: 'Renews automatically every month until you cancel. Cancel any time online from your account page, and you keep Pro until the end of the period you paid for. No exit fees.' }),
-        el('p', { class: 'note', text: 'Your rights under the Australian Consumer Law are not affected. If the service has a major failure you can choose a refund.' }),
-        CFG.pay && CFG.pay.testCheckoutUrl && PAY_RE.test(CFG.pay.testCheckoutUrl) ? el('a', { class: 'btn primary', href: CFG.pay.testCheckoutUrl, target: '_blank', rel: 'noopener noreferrer', id: 'pro-test-checkout' }, 'Upgrade (TEST checkout — A$1.00 (AUD) placeholder, no real charge)') : el('p', { class: 'note', text: 'The test checkout is not wired yet.' }),
+        (function () {
+          var acl = 'Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If the service has a major failure you can choose a refund or compensation for the drop in value; for other failures you\'re entitled to a fix, a replacement or a refund as the law provides. To ask, contact makermanservices@gmail.com.';
+          var cancel = 'Cancel any time online from your account page, and you keep Pro until the end of the period you paid for. No exit fees.';
+          function upgrade(id, url, label) {
+            return (url && PAY_RE.test(url)) ? el('a', { class: 'btn primary', href: url, target: '_blank', rel: 'noopener noreferrer', id: id }, label)
+              : el('p', { class: 'note', text: 'The test checkout is not wired yet.' });
+          }
+          var pay = CFG.pay || {};
+          return [
+            el('div', { class: 'plan', id: 'pro-monthly' },
+              el('p', { style: 'font-size:22px;font-weight:800', text: 'A$9 (AUD) per month' }),
+              el('p', { style: 'font-weight:700', text: 'Renews automatically every month until you cancel.' }),
+              el('p', { text: cancel }),
+              el('p', { class: 'note', text: acl }),
+              upgrade('pro-test-checkout-monthly', pay.monthlyUrl, 'Upgrade (TEST checkout — A$9 (AUD) per month, no real charge)')),
+            el('div', { class: 'plan', id: 'pro-yearly' },
+              el('p', { style: 'font-size:22px;font-weight:800', text: 'A$79 (AUD) per year' }),
+              el('p', { style: 'font-weight:700', text: 'Save A$29 a year compared with monthly' }),
+              el('p', { style: 'font-weight:700', text: 'Renews automatically every year until you cancel.' }),
+              el('p', { text: cancel }),
+              el('p', { class: 'note', text: acl }),
+              upgrade('pro-test-checkout-yearly', pay.yearlyUrl, 'Upgrade (TEST checkout — A$79 (AUD) per year, no real charge)'))
+          ];
+        })(),
         el('label', { class: 'toggle', for: 'pro-toggle' }, el('span', { text: 'Turn on Pro on this phone only (no payment)' }), tog)),
       el('p', {}, el('a', { href: 'terms.html', text: 'Terms (draft)' }), ' · ', el('a', { href: 'privacy.html', text: 'Privacy notice (draft)' })),
       btn('Back', back, 'primary'));

@@ -9,7 +9,8 @@ window.ESM_CONFIG = {
     resetEmails: false           // OFF: no password-reset emails. Same rule.
   },
   pay: {
-    testCheckoutUrl: 'https://buy.stripe.com/test_5kQ3cubdR65uaCS5rsdjO00'  // TEST Payment Link only. Never a live link, never a key.
+    monthlyUrl: 'https://buy.stripe.com/test_28E3cu4Pt9hGdP46vwdjO01', // TEST monthly A$9 (AUD). Never a live link, never a key.
+    yearlyUrl: 'https://buy.stripe.com/test_eVqaEW4Pt51q3aq2fgdjO02'   // TEST yearly A$79 (AUD). Never a live link, never a key.
   },
   freeHostName: 'makerman-services.github.io'
 };
