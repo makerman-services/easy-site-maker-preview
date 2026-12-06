@@ -569,7 +569,7 @@
       btn('Back', back, 'primary'));
   }
   function signinScreen(mode) {
-    mode = mode || 'create';
+    mode = mode || 'login';
     var on = CFG.auth && CFG.auth.enabled && CFG.auth.supabaseUrl && CFG.auth.supabaseAnonKey;
     var em = el('input', { type: 'email', id: 'su-email', autocomplete: 'email', placeholder: 'you@example.com' });
     var pwAttrs = { type: 'password', id: 'su-pass', autocomplete: mode === 'create' ? 'new-password' : 'current-password', style: 'width:100%;min-height:56px;font:inherit;padding:12px;border:2px solid #5F6670;border-radius:12px' };
@@ -598,10 +598,10 @@
       el('label', { class: 'lbl', for: 'su-email', text: 'Your email' }), em,
       el('label', { class: 'lbl', for: 'su-pass', text: mode === 'create' ? 'Make a password (at least 8 letters or numbers)' : 'Your password' }), pw,
       on ? null : el('p', { class: 'note', id: 'su-pass-off', text: "Sign-in isn't switched on in this preview yet." }),
-      mode === 'create' ? el('label', { class: 'toggle', for: 'su-agree' }, el('span', {}, 'I agree to the ', el('a', { href: 'terms.html', text: 'Terms' }), ' and ', el('a', { href: 'privacy.html', text: 'Privacy notice' }), ' of Makerman Services.'), agree) : null,
+      mode === 'create' ? el('p', { class: 'note', id: 'su-signup-off', text: "New accounts aren't open in this preview. If you have a test account, sign in instead." }) : el('p', { class: 'note', id: 'su-signin-on', text: "This is a test sign-in. We won't send you any emails." }),
       msg,
-      btn(mode === 'create' ? 'Create my account' : 'Sign in', go, 'primary'),
-      mode === 'create' ? btn('I already have an account', function () { signinScreen('login'); }) : btn('Make a new account', function () { signinScreen('create'); }),
+      mode === 'create' ? btn('Create my account', function () { msg.textContent = "New accounts aren't open in this preview."; }, '', { disabled: true, id: 'su-create-off' }) : btn('Sign in', go, 'primary'),
+      mode === 'create' ? btn('I already have an account', function () { signinScreen('login'); }) : btn('New accounts are not open in this preview', function () { signinScreen('create'); }),
       mode === 'login' ? (CFG.auth && CFG.auth.resetEmails ? btn('Forgot my password', function () { msg.textContent = 'Password reset is coming later.'; }) :
         el('p', { class: 'note', text: 'Forgot your password? We can’t send reset emails in this preview. Contact makermanservices@gmail.com for help.' })) : null,
       el('p', { class: 'note', text: 'Makerman Services · makermanservices@gmail.com' }),
