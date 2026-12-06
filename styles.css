@@ -1,0 +1,76 @@
+/* Easy Site Maker (working title) – builder look. Phone first, big taps, high contrast. */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#111;background:#F4F5F7;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:12px 14px 24px;outline:none}
+.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#fff;border-bottom:2px solid #D0D4DA}
+.brand{font-weight:800;font-size:18px}
+.wt{font-weight:600;font-size:14px;color:#3D434C}
+.saved{font-size:15px;font-weight:700;color:#1E6B34;min-height:20px}
+.saved.warn{color:#9A3412}
+.foot{text-align:center;font-size:14px;color:#3D434C;padding:14px 10px 22px;border-top:1px solid #D0D4DA;background:#fff}
+h1{font-size:26px;line-height:1.2;margin:8px 0 6px}
+h2{font-size:21px;margin:18px 0 8px}
+p{margin:6px 0}
+.pad{padding:16px}
+.hint{display:flex;gap:10px;align-items:flex-start;background:#FFF8D6;border:2px solid #8A6D00;color:#1F1A00;border-radius:12px;padding:10px 12px;margin:8px 0 14px;font-size:16px}
+.hint b{font-size:18px;line-height:1}
+.note{font-size:15px;color:#3D434C}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:12px 16px;margin:8px 0;border-radius:14px;border:2px solid #0B57D0;background:#fff;color:#0B3E95;font:inherit;font-weight:700;text-align:center;cursor:pointer;text-decoration:none}
+.btn.primary{background:#0B57D0;color:#fff}
+.btn.danger{border-color:#A61B1B;color:#A61B1B}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.card:focus-visible,.tap:focus-visible,.swatch:focus-visible{outline:4px solid #FACC15;outline-offset:2px}
+.row{display:flex;gap:10px}
+.row>.btn{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{position:relative;display:flex;flex-direction:column;min-height:150px;border:2px solid #9AA1AB;border-radius:16px;background:#fff;padding:0;overflow:hidden;font:inherit;text-align:left;cursor:pointer;color:#111}
+.card .blk{height:64px}
+.card .ct{padding:8px 10px 10px}
+.card .ctt{font-weight:800;font-size:17px}
+.card .ctb{font-size:14px;color:#3D434C}
+.badge{display:inline-block;font-size:13px;font-weight:800;background:#111;color:#fff;border-radius:999px;padding:2px 8px;margin-left:4px}
+.card .badge{position:absolute;top:8px;right:8px}
+label.lbl{display:block;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=tel],input[type=email],input[type=url],textarea{width:100%;min-height:56px;font:inherit;padding:12px;border:2px solid #5F6670;border-radius:12px;background:#fff;color:#111}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{outline:4px solid #FACC15;border-color:#111}
+.steps{font-size:15px;font-weight:700;color:#3D434C}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.swatch{min-height:84px;border-radius:14px;border:3px solid #9AA1AB;font:inherit;font-weight:800;cursor:pointer;display:flex;align-items:flex-end;padding:8px 10px}
+.swatch[aria-pressed=true]{border:5px solid #111;box-shadow:0 0 0 3px #FACC15}
+.choice[aria-pressed=true]{background:#0B57D0;color:#fff}
+.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.thumb{position:relative;border-radius:12px;overflow:hidden;border:2px solid #9AA1AB;background:#fff}
+.thumb img{display:block;width:100%;height:120px;object-fit:cover}
+.thumb .btn{margin:0;border-radius:0;border-width:0;border-top:2px solid #9AA1AB;min-height:48px}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:200px}
+.editbar{position:sticky;top:52px;z-index:10;background:#F4F5F7;padding:6px 0}
+.bottombar{position:sticky;bottom:0;z-index:10;background:#F4F5F7;padding:6px 0 4px;border-top:2px solid #D0D4DA;margin-top:12px}
+.linkbox{word-break:break-all;background:#fff;border:2px solid #5F6670;border-radius:12px;padding:12px;font-size:15px}
+.more{display:grid;grid-template-columns:1fr;gap:0}
+.plan{background:#fff;border:2px solid #9AA1AB;border-radius:16px;padding:12px 14px;margin:10px 0}
+.plan h2{margin-top:4px}
+.plan ul{margin:6px 0;padding-left:22px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2px solid #5F6670;border-radius:14px;padding:10px 12px;min-height:56px;font-weight:700}
+.toggle input{width:32px;height:32px}
+.ol{padding-left:22px}
+.ol li{margin:8px 0}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid #9AA1AB;border-radius:6px;padding:1px 6px}
+table.dns{width:100%;border-collapse:collapse;background:#fff;font-size:15px}
+table.dns td,table.dns th{border:1px solid #9AA1AB;padding:8px;text-align:left;vertical-align:top}
+.testtag{display:inline-block;background:#A61B1B;color:#fff;font-weight:800;font-size:13px;border-radius:6px;padding:2px 6px}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 22px}
+.sheet h2{margin-top:2px}
+/* the made page inside the builder */
+.frame{border:3px solid #111;border-radius:18px;overflow:hidden;background:#fff}
+.tap{cursor:pointer;outline:2px dashed rgba(127,127,127,.9);outline-offset:3px;border-radius:6px}
+.tapchip{display:block;width:calc(100% - 24px);margin:12px;min-height:48px;border-radius:12px;font:inherit;font-weight:800;cursor:pointer}
+.viewer-bar{background:#111;color:#fff;padding:10px 14px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.viewer-bar a{color:#111;background:#FACC15;font-weight:800;border-radius:10px;padding:10px 12px;text-decoration:none;min-height:48px;display:inline-flex;align-items:center}
+body.viewing main{max-width:none;padding:0}
+.credit{font-size:13px}
+.card .cover{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-bottom:2px solid #D0D4DA}
