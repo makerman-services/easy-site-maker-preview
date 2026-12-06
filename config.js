@@ -11,5 +11,5 @@ window.ESM_CONFIG = {
   pay: {
     testCheckoutUrl: ''          // Stripe TEST-mode Payment Link for the Pro (test) checkout. Test mode only.
   },
-  freeHostName: 'easy-site-maker.onrender.com'
+  freeHostName: 'makerman-services.github.io'
 };
