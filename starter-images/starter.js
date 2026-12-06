@@ -3,10 +3,10 @@
 (function (root) {
   'use strict';
   var MANIFEST_URL = 'starter-images/manifest.json';
-  var EMPTY = { version: 1, templates: {}, trades: {} };
+  var EMPTY = { version: 1, templates: {}, trades: {}, types: {} };
 
   function clean(m) {
-    var out = { version: 1, templates: {}, trades: {} }, k;
+    var out = { version: 1, templates: {}, trades: {}, types: {} }, k;
     if (!m || typeof m !== 'object') return out;
     function entry(e) {
       if (!e || typeof e.src !== 'string') return null;
@@ -26,7 +26,23 @@
       });
       out.trades[k] = { keywords: kws, hero: entry(t.hero), section: entry(t.section) };
     }
+    for (k in (m.types || {})) { if (/^[a-z0-9-]{2,40}$/.test(k) && m.types[k]) out.types[k] = { hero: entry(m.types[k].hero) }; }
     return out;
+  }
+
+  /* Picture for a business type (the picker). Order: the type's own picture (starter-images/types/<id>-hero.jpg, listed in
+   * manifest 'types' by the importer) > the nearest existing starter picture named in business-types.json (trades/<id> or
+   * templates/<id>). Section slot: only a template's own section picture, never a trade's (those have none). */
+  function pickType(manifest, btype, slot) {
+    var m = manifest || EMPTY;
+    if (!btype) return null;
+    if (slot === 'hero' && m.types[btype.id] && m.types[btype.id].hero) return m.types[btype.id].hero;
+    var key = String(btype.hero || '');
+    if (key.indexOf('types/') === 0) { if (slot !== 'hero') return null; key = String(btype.fallback || ''); }
+    var parts = key.split('/'), group = parts[0], id = parts[1];
+    if (group === 'trades' && m.trades[id]) return slot === 'hero' ? m.trades[id].hero : null;
+    if (group === 'templates' && m.templates[id]) return m.templates[id][slot] || null;
+    return null;
   }
 
   /* Closest trade for some words, or '' when none match. Ties go to the trade listed first in the manifest. */
@@ -61,6 +77,6 @@
       .then(function (j) { return clean(j); }, function () { return clean(EMPTY); });
   }
 
-  var api = { clean: clean, tradeFor: tradeFor, pick: pick, load: load, MANIFEST_URL: MANIFEST_URL };
+  var api = { clean: clean, tradeFor: tradeFor, pick: pick, pickType: pickType, load: load, MANIFEST_URL: MANIFEST_URL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ESM_STARTER = api;
 })(typeof window !== 'undefined' ? window : this);
