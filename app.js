@@ -596,7 +596,7 @@
     function pay() {
       var pro = opt.pro; var u = st.pay && st.pay.url; var chk = payCheck(u);
       if (!pro) return edit ? tap(el('div', { class: 'sec' }, el('h3', { text: 'Add a Pay button' }), el('p', { text: 'Pro only. Tap to see plans.' })), 'pay', 'Pay button') : null;
-      if (chk.ok) { var a = el('a', { class: 'pbtn', href: chk.url, target: '_blank', rel: 'noopener noreferrer' }, (st.f.payLabel || 'Pay now'), el('span', { class: 'testtag', text: 'TEST' })); return tap(a, 'pay', 'Pay button'); }
+      if (chk.ok) { var a = el('a', { class: 'pbtn', href: chk.url, target: '_blank', rel: 'noopener noreferrer' }, (st.f.payLabel || 'Pay now'), chk.url.indexOf('/test_') >= 0 ? el('span', { class: 'testtag', text: 'TEST' }) : null); return tap(a, 'pay', 'Pay button'); }
       if (!edit) return null;
       return tap(el('div', { class: 'pbtn' }, 'Pay button: tap to add your link', el('span', { class: 'testtag', text: 'TEST' })), 'pay', 'Pay button');
     }
@@ -903,7 +903,7 @@
       state.p.length ? el('div', { class: 'plan' }, el('h2', { text: 'Want to share your photos too?' }),
         el('p', { text: 'Save your page as one file with your photos inside. You can send that file to people, and it opens on any phone.' }),
         btn('Save my page with photos', downloadPage)) : null,
-      el('p', { class: 'note', text: 'This is a preview. Your link is free and works without an account. If you change your page, get a new link.' }),
+      el('p', { class: 'note', text: 'Your link is free and works without an account. If you change your page, get a new link.' }),
       btn('Back to my page', function () { state.s = 'edit'; save(); render(); }));
   }
   function banList() {
@@ -919,7 +919,7 @@
     }
     var html = '<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
       '<title></title><style>body{margin:0}' + SITE_CSS + '</style></head><body>' + site.outerHTML +
-      (isPro() ? '' : '<p style="text-align:center;font:14px system-ui;padding:10px">Made with Easy Site Maker (working title), a preview from Makerman Services</p>') + '</body></html>';
+      (isPro() ? '' : '<p style="text-align:center;font:14px system-ui;padding:10px">Made with Easy Site Maker, from Makerman Services</p>') + '</body></html>';
     var doc = new DOMParser().parseFromString(html, 'text/html'); doc.title = val('name'); html = '<!doctype html>' + doc.documentElement.outerHTML;
     var a = el('a', { href: URL.createObjectURL(new Blob([html], { type: 'text/html' })), download: (val('name').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-page') + '.html' });
     document.body.appendChild(a); a.click(); a.remove();
@@ -950,7 +950,7 @@
     /* Fixed bottom stack: slim preview banner on top, the Call button under it (only when a phone number was given). */
     var callHref = st.b.type === 'call' ? contactHref(st.b) : '';
     var stack = (!pro || callHref) ? el('div', { class: 'vstack' },
-      pro ? null : el('div', { class: 'viewer-bar' }, el('span', { text: 'A preview page made with Easy Site Maker (working title).' }), el('a', { href: location.pathname, text: 'Make my own' })),
+      pro ? null : el('div', { class: 'viewer-bar' }, el('span', { text: 'Made with Easy Site Maker.' }), el('a', { href: location.pathname, text: 'Make my own' })),
       callHref ? el('a', { class: 'callnow', href: callHref }, icon('phone'), el('span', { text: 'Call ' + st.b.value })) : null) : null;
     if (stack) document.body.classList.add('has-vstack');
     screen(renderSite(st, { edit: false, pro: pro }),
@@ -989,7 +989,7 @@
           el('p', { text: CANCEL_TEXT }),
           el('p', { class: 'note', text: ACL_TEXT }),
           upgrade('pro-test-checkout-yearly', pay.yearlyUrl, 'Upgrade (A$79 (AUD) per year)'))),
-      el('p', { class: 'note', text: 'Nothing on this page is pre-ticked. Pro is only switched on after Stripe confirms your test payment.' }),
+      el('p', { class: 'note', text: 'Nothing on this page is pre-ticked. Pro is only switched on after Stripe confirms your payment.' }),
       el('p', {}, el('a', { href: 'terms.html', text: 'Terms (draft)' }), ' · ', el('a', { href: 'privacy.html', text: 'Privacy notice (draft)' })),
       btn('Back', back, 'primary'));
   }
@@ -1068,7 +1068,7 @@
       el('label', { class: 'lbl', for: 'su-email', text: 'Your email' }), em,
       el('label', { class: 'lbl', for: 'su-pass', text: mode === 'create' ? 'Make a password (at least 8 letters or numbers)' : 'Your password' }), pw,
       on ? null : el('p', { class: 'note', id: 'su-pass-off', text: "Sign-in isn't switched on in this preview yet." }),
-      mode === 'create' ? el('p', { class: 'note', id: 'su-signup-off', text: "New accounts aren't open in this preview. If you have a test account, sign in instead." }) : el('p', { class: 'note', id: 'su-signin-on', text: "This is a test sign-in. We won't send you any emails." }),
+      mode === 'create' ? el('p', { class: 'note', id: 'su-signup-off', text: "New accounts aren't open in this preview. If you have a test account, sign in instead." }) : el('p', { class: 'note', id: 'su-signin-on', text: "We won't send you any emails." }),
       msg,
       mode === 'create' ? btn('Create my account', function () { msg.textContent = "New accounts aren't open in this preview."; }, '', { disabled: true, id: 'su-create-off' }) : btn('Sign in', go, 'primary'),
       mode === 'create' ? btn('I already have an account', function () { signinScreen('login'); }) : btn('New accounts are not open in this preview', function () { signinScreen('create'); }),
@@ -1081,10 +1081,10 @@
     var until = formatUntil(account.sub && account.sub.current_period_end);
     screen(el('h1', { text: 'My account' }), hint('', 'To cancel, email makermanservices@gmail.com and we\u2019ll cancel within 1 business day.'),
       el('p', { class: 'note', text: IDENT + ' · makermanservices@gmail.com' }),
-      el('p', { text: account.email ? 'Signed in as ' + account.email : 'Not signed in (preview).' }),
+      el('p', { text: account.email ? 'Signed in as ' + account.email : 'Not signed in.' }),
       el('div', { class: 'plan' },
         el('h2', { id: 'account-plan', text: 'My plan: ' + (isPro() ? 'Pro' : 'Free') }),
-        isPro() ? el('p', { id: 'pro-status', style: 'font-weight:800', text: 'Pro active until ' + (until || 'the end of your paid period') }) : el('p', { text: 'Pro is only switched on after Stripe confirms a test payment.' }),
+        isPro() ? el('p', { id: 'pro-status', style: 'font-weight:800', text: 'Pro active until ' + (until || 'the end of your paid period') }) : el('p', { text: 'Pro is only switched on after Stripe confirms your payment.' }),
         el('p', { text: CANCEL_TEXT }),
         el('p', { class: 'note', text: ACL_TEXT }),
         btn('See plans', function () { openAux('plans'); })),
