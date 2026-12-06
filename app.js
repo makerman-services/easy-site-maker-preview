@@ -677,6 +677,7 @@
           var dk = 's' + i + 'd', tk = 's' + i + 't';
           if (ty && !raw(dk) && !raw(tk)) continue;
           if (!V(tk) && !V(dk)) continue;
+          if (!edit && !V(dk)) continue; /* a heading with no words under it is not published */
           add(d, el('div', { class: 'sec' }, sampleTag(dk), text('h3', tk, '', 'heading ' + i), text('p', dk, '', 'words ' + i)));
         }
         add(d, [reviews(), hours(), area()]);
