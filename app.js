@@ -5,6 +5,8 @@
   var TPL = window.ESM_TEMPLATES, PAL = window.ESM_COLOURS, HINTS = window.ESM_HINTS || {}, CFG = window.ESM_CONFIG || {};
   var KEY = 'esm-v1', ACCT = 'esm-account-v1';
   var app = document.getElementById('app'), sheetRoot = document.getElementById('sheet-root'), savedEl = document.getElementById('saved');
+  var ST = window.ESM_STARTER, PH = window.ESM_PHOTOS, MAN = ST ? ST.clean(null) : null;
+  var manifestReady = ST ? ST.load().then(function (m) { MAN = m; }) : Promise.resolve();
   var state = null, undoS = [], redoS = [], aux = null, account = loadJSON(ACCT) || {};
   var IDENT = 'Makerman Services, ABN [ABN once Mal confirms it]';
 
@@ -115,9 +117,9 @@
   function undo() { if (!undoS.length) return; redoS.push(snapshot()); state = JSON.parse(undoS.pop()); save(); render(); }
   function redo() { if (!redoS.length) return; undoS.push(snapshot()); state = JSON.parse(redoS.pop()); save(); render(); }
 
-  function newState(tid, pre) {
+  function newState(tid, pre, trade) {
     var t = tplById(tid);
-    state = { v: 1, id: rid(), t: tid, c: t.colour, f: {}, b: { type: t.button, value: '' }, p: [], pay: { url: '' }, s: 'q0', agreed: false };
+    state = { v: 1, id: rid(), t: tid, c: t.colour, f: {}, b: { type: t.button, value: '' }, p: [], tr: trade || '', pay: { url: '' }, s: 'q0', agreed: false };
     if (pre) { for (var k in pre) state.f[k] = pre[k]; }
     undoS = []; redoS = []; save();
   }
@@ -164,10 +166,10 @@
       ta,
       btn('Make my page from this', function () {
         var txt = ta.value.trim(); if (!txt) { ta.focus(); return; }
-        var t = matchTemplate(txt), nm = guessName(txt);
+        var t = matchTemplate(txt), nm = guessName(txt), trade = ST ? ST.tradeFor(txt, MAN) : '';
         var pre = { about: txt.length > 140 ? txt.slice(0, 137) + '…' : txt };
         if (nm) pre.name = nm;
-        newState(t.id, pre); render();
+        newState(t.id, pre, trade); render();
       }, 'primary'),
       moreLinks()
     );
@@ -213,15 +215,22 @@
       return;
     }
     if (i === 3) {
-      var thumbs = state.p.map(function (src, n) {
-        return el('div', { class: 'thumb' }, el('img', { src: src, alt: 'Your photo ' + (n + 1) }),
-          btn('Remove', function () { state.p.splice(n, 1); save(); render(); }, 'danger'));
+      var thumbs = [];
+      state.p.forEach(function (src, n) {
+        if (!src) return;
+        thumbs.push(el('div', { class: 'thumb' }, el('img', { src: src, alt: 'Your photo ' + (n + 1) }),
+          btn('Remove', function () { removeSlot(n); save(); render(); }, 'danger')));
       });
+      var qmsg = el('p', { class: 'photo-msg', role: 'status', 'aria-live': 'polite' });
       var fileIn = el('input', { type: 'file', accept: 'image/*', multiple: true, 'aria-label': 'Add photos' });
-      fileIn.addEventListener('change', function () { addPhotos(fileIn.files, function () { render(); }); });
+      fileIn.addEventListener('change', function () { var fl = fileIn.files; addPhotos(fl, qmsg, function () { render(); }); fileIn.value = ''; });
       screen(qHeader(i, 'Add some photos (up to 4)'),
-        el('p', { text: 'Photos stay on this phone. Your link shows your words and colours.' }),
-        state.p.length < 4 ? el('label', { class: 'btn primary file-btn' }, 'Add photos from my phone', fileIn) : el('p', { class: 'note', text: 'That’s 4 photos. Remove one to add another.' }),
+        el('p', { text: 'Your page already comes with sample pictures. Add your own to replace them.' }),
+        canUpload() ? el('p', { class: 'note', text: 'Photos you add are saved online, so the link you share can show them.' })
+                    : el('div', { class: 'plan', id: 'photo-signin-prompt' }, el('p', { text: 'Sign in to save your photos online, so the link you share can show them. Without signing in, photos stay on this phone.' }),
+                        btn('Sign in', function () { openAux('signin'); }, '', { id: 'photo-signin-btn' })),
+        photoCount() < 4 ? el('label', { class: 'btn primary file-btn' }, 'Add photos from my phone', fileIn) : el('p', { class: 'note', text: 'That’s 4 photos. Remove one to add another.' }),
+        el('p', { class: 'rights', text: PH.RIGHTS }), qmsg,
         el('div', { class: 'thumbs' }, thumbs), qNav(i));
       return;
     }
@@ -229,28 +238,59 @@
       screen(qHeader(i, 'How should people reach you?'), contactEditor(state.b, function () { save(); }), qNav(i));
     }
   }
-  function addPhotos(files, done) {
-    var list = Array.prototype.slice.call(files || [], 0, 4 - state.p.length), left = list.length;
-    if (!left) return done();
-    list.forEach(function (file) {
-      shrink(file, function (data) { if (data) state.p.push(data); if (--left === 0) { save(); done(); } });
-    });
+  /* ---------- photos: slot 0 = main photo, 1 = section photo, 2-3 = gallery ---------- */
+  function canUpload() { return !!(signedIn() && CFG.auth && CFG.auth.supabaseUrl && CFG.auth.supabaseAnonKey && account.token); }
+  function store() { return { base: CFG.auth.supabaseUrl, anonKey: CFG.auth.supabaseAnonKey, token: account.token, uid: userId() }; }
+  function photoCount() { return (state.p || []).filter(Boolean).length; }
+  function setSlot(slot, v) {
+    while (state.p.length <= slot) state.p.push('');
+    state.p[slot] = v;
+    while (state.p.length && !state.p[state.p.length - 1]) state.p.pop();
   }
-  function shrink(file, cb) {
-    var r = new FileReader();
-    r.onload = function () {
-      var img = new Image();
-      img.onload = function () {
-        var max = 900, w = img.width, h = img.height, s = Math.min(1, max / Math.max(w, h));
-        var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        cb(c.toDataURL('image/jpeg', 0.72));
-      };
-      img.onerror = function () { cb(null); };
-      img.src = r.result;
-    };
-    r.onerror = function () { cb(null); };
-    r.readAsDataURL(file);
+  function dropOnline(url) {
+    var path = PH && CFG.auth ? PH.ownedPath(url, CFG.auth.supabaseUrl) : '';
+    if (path && canUpload() && path.split('/')[0].toLowerCase() === String(userId()).toLowerCase()) PH.remove(path, store());
+  }
+  function removeSlot(slot) { var old = state.p[slot]; setSlot(slot, ''); dropOnline(old); }
+  function blobToDataUrl(b) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(b); }); }
+  /* Checks, resizes, then saves online (signed in) or keeps on this phone (signed out). Resolves the value to keep, or throws a plain-words Error. */
+  async function processPhoto(file, online) {
+    var why = PH.check(file); if (why) throw new Error(why);
+    if (online) { var r = await PH.resize(file); return (await PH.upload(r.blob, store())).url; }
+    var r2 = await PH.resize(file, { max: 900, maxBytes: 150 * 1024, quality: 0.72 });
+    return blobToDataUrl(r2.blob);
+  }
+  async function addPhotos(files, msg, done) {
+    var list = Array.prototype.slice.call(files || [], 0, 4), online = canUpload(), added = false;
+    msg.textContent = list.length ? 'Saving your photo…' : '';
+    for (var k = 0; k < list.length; k++) {
+      var slot = -1; for (var j = 0; j < 4; j++) if (!state.p[j]) { slot = j; break; }
+      if (slot < 0) break;
+      try { setSlot(slot, await processPhoto(list[k], online)); added = true; msg.textContent = ''; }
+      catch (e) { msg.textContent = e.message || 'Couldn’t add that photo.'; }
+    }
+    if (added) { save(); done(); }
+  }
+  /* The "Tap to add or replace photo" control. Signed in: opens the camera or gallery straight away. Signed out: asks to sign in first. */
+  function photoControl(slot, local) {
+    var label = local ? 'Add on this phone only' : 'Tap to add or replace photo';
+    var msg = el('p', { class: 'photo-msg', role: 'status', 'aria-live': 'polite' }), wrap = el('div', { class: 'photo-ctl', 'data-slot': String(slot) });
+    if (local || canUpload()) {
+      var inp = el('input', { type: 'file', accept: 'image/*', 'aria-label': label, 'data-photo-input': String(slot) });
+      inp.addEventListener('change', async function () {
+        var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+        msg.textContent = 'Saving your photo…';
+        try {
+          var old = state.p[slot] || '', v = await processPhoto(f, !local);
+          commit(function () { setSlot(slot, v); }); dropOnline(old);
+        } catch (e) { msg.textContent = e.message || 'Couldn’t add that photo.'; }
+      });
+      add(wrap, el('label', { class: 'btn file-btn photo-btn' }, label, inp));
+    } else {
+      add(wrap, btn(label, function () { openEditor('photo:' + slot); }, 'photo-btn', { 'data-photo-signin': String(slot) }));
+    }
+    add(wrap, [el('p', { class: 'rights', text: PH.RIGHTS }), msg]);
+    return wrap;
   }
   var CT = { call: { label: 'Call', ask: 'Your phone number', type: 'tel', ph: '0400 000 000', def: 'Call us' },
              message: { label: 'Text message', ask: 'Your mobile number', type: 'tel', ph: '0400 000 000', def: 'Send a message' },
@@ -324,6 +364,10 @@
     '.site .sec p{margin:0}',
     '.site .gal{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 18px}',
     '.site .gal img,.site .gal .ph{width:100%;height:150px;object-fit:cover;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--fg)}',
+    '.site .simg{width:100%;height:170px;overflow:hidden;border-radius:14px;margin:10px 0;background:var(--soft)}',
+    '.site .simg img{display:block;width:100%;height:100%;object-fit:cover}',
+    '.site .hphoto.real{height:auto;aspect-ratio:16/9}',
+    '.site .simg.real{height:auto;aspect-ratio:4/3}',
     '.site .fn{font-size:14px;opacity:.9;padding:16px 18px 20px}',
     '.site .testtag{display:inline-block;background:#A61B1B;color:#fff;font-weight:800;font-size:13px;border-radius:6px;padding:2px 6px;margin-left:6px}'
   ].join('\n');
@@ -343,10 +387,32 @@
       return node;
     }
     function text(tag, k, cls, label) { return tap(el(tag, { class: cls, text: V(k) }), 'f:' + k, label); }
+    /* One picture slot: your own photo, else the starter picture (hero/section), else a tap-to-add box in the editor. */
+    function starterImg(kind, cls) {
+      var e = ST && ST.pick(MAN, t, st.tr, kind);
+      if (!e) return null;
+      var img = el('img', { class: (cls ? cls + ' ' : '') + (e.interim ? 'starter' : 'starter real'), src: e.src, alt: 'Sample picture', 'data-starter': kind, 'data-interim': e.interim ? '1' : '0' });
+      if (e.pos) img.style.objectPosition = e.pos;
+      if (e.zoom) { img.style.transform = 'scale(' + e.zoom + ')'; img.style.transformOrigin = e.pos || '50% 50%'; }
+      return img;
+    }
+    function ctl(i) { return edit ? photoControl(i) : null; }
     function photo(i, cls, label) {
-      if (photos[i]) return tap(el('img', { class: cls, src: photos[i], alt: 'Photo ' + (i + 1) }), 'photo:' + i, label);
+      if (photos[i]) return el('div', { class: 'slot' }, tap(el('img', { class: cls, src: photos[i], alt: 'Photo ' + (i + 1) }), 'photo:' + i, label), ctl(i));
       if (!edit) return null;
-      return tap(el('div', { class: cls === 'hphoto' ? 'hblock' : 'ph', text: 'Tap to add a photo' }), 'photo:' + i, label);
+      return el('div', { class: 'slot' }, tap(el('div', { class: cls === 'hphoto' ? 'hblock' : 'ph', text: 'Tap to add a photo' }), 'photo:' + i, label), ctl(i));
+    }
+    function heroPhoto() {
+      if (photos[0]) return photo(0, 'hphoto', 'main photo');
+      var img = starterImg('hero', 'hphoto');
+      return img ? el('div', { class: 'slot' }, tap(img, 'photo:0', 'main photo'), ctl(0)) : photo(0, 'hphoto', 'main photo');
+    }
+    function sectionPhoto() {
+      var node;
+      if (photos[1]) node = el('img', { src: photos[1], alt: 'Your photo' });
+      else { node = starterImg('section', ''); }
+      if (!node) return photo(1, '', 'photo 2');
+      return el('div', { class: 'slot' }, tap(el('div', { class: 'simg' + (node.getAttribute('data-interim') === '0' ? ' real' : '') }, node), 'photo:1', 'section photo'), ctl(1));
     }
     function contact() {
       var href = contactHref(st.b);
@@ -365,11 +431,12 @@
     }
     var blocks = {
       hero: function () {
-        return el('div', { class: 'hero' }, photo(0, 'hphoto', 'main photo'),
+        return el('div', { class: 'hero' }, heroPhoto(),
           el('div', { class: 'in' }, text('h1', 'name', '', 'name'), text('p', 'about', 'about', 'short line'), text('p', 'intro', '', 'opening words'), contact(), pay()));
       },
       sections: function () {
         var d = el('div', { class: 'in' });
+        add(d, sectionPhoto());
         for (var i = 1; i <= 4; i++) {
           if (!V('s' + i + 't') && !V('s' + i + 'd')) continue;
           add(d, el('div', { class: 'sec' }, text('h3', 's' + i + 't', '', 'heading ' + i), text('p', 's' + i + 'd', '', 'words ' + i)));
@@ -378,7 +445,7 @@
       },
       gallery: function () {
         var g = el('div', { class: 'gal' }), any = false;
-        for (var i = 1; i <= 3; i++) { var ph = photo(i, '', 'photo ' + (i + 1)); if (ph) { any = true; add(g, ph); } }
+        for (var i = 2; i <= 3; i++) { var ph = photo(i, '', 'photo ' + (i + 1)); if (ph) { any = true; add(g, ph); } }
         return any ? g : null;
       }
     };
@@ -430,16 +497,16 @@
       }));
       sheet('Pick your colours', sw, null);
     } else if (what.indexOf('photo:') === 0) {
-      var i = +what.slice(6);
-      var fileIn = el('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choose a photo' });
-      var close;
-      fileIn.addEventListener('change', function () {
-        var f = fileIn.files && fileIn.files[0]; if (!f) return;
-        shrink(f, function (data) { if (!data) return; close(); commit(function () { if (i < state.p.length) state.p[i] = data; else state.p.push(data); }); });
-      });
-      close = sheet('Change this photo', [el('p', { text: 'Photos stay on this phone. Your link shows your words and colours.' }),
-        el('label', { class: 'btn primary file-btn' }, 'Choose a photo from my phone', fileIn),
-        state.p[i] ? btn('Remove this photo', function () { close(); commit(function () { state.p.splice(i, 1); }); }, 'danger') : null], null);
+      var i = +what.slice(6), pbody;
+      var rm = state.p[i] ? btn('Remove my photo (show the sample picture)', function () { sheetRoot.innerHTML = ''; commit(function () { removeSlot(i); }); }, 'danger', { id: 'photo-remove' }) : null;
+      if (canUpload()) {
+        pbody = [el('p', { text: 'Add a photo from your camera or gallery. It is saved online, so the link you share can show it.' }), photoControl(i), rm];
+      } else {
+        pbody = [el('p', { id: 'photo-signin-prompt', text: 'Sign in to save your photos online, so the link you share can show them.' }),
+          btn('Sign in', function () { sheetRoot.innerHTML = ''; openAux('signin'); }, 'primary', { id: 'photo-signin-btn' }),
+          el('p', { class: 'note', text: 'Or add a photo on this phone only. It won’t show on your shared link.' }), photoControl(i, true), rm];
+      }
+      sheet('Change this photo', pbody, null);
     } else if (what === 'button') {
       var b = JSON.parse(JSON.stringify(state.b)), keepLabel = state.f.buttonLabel;
       var before = snapshot();
@@ -490,6 +557,10 @@
   function shareData() {
     var f = {}; for (var k in state.f) if (state.f[k]) f[k] = String(state.f[k]).slice(0, 2000);
     var d = { v: 1, id: state.id, t: state.t, c: state.c, f: f, b: { type: state.b.type, value: state.b.value || '' } };
+    if (state.tr) d.tr = state.tr;
+    var online = (state.p || []).slice(0, 4).map(function (u) { return PH && CFG.auth && PH.ownedPath(u, CFG.auth.supabaseUrl) ? u : ''; });
+    while (online.length && !online[online.length - 1]) online.pop();
+    if (online.length) d.p = online;
     if (isPro()) { d.pro = 1; if (state.pay && payCheck(state.pay.url).ok) d.pay = state.pay.url; }
     return d;
   }
@@ -516,7 +587,7 @@
       copyBtn,
       navigator.share ? btn('Share my link', function () { navigator.share({ title: val('name'), url: url }).catch(function () {}); }) : null,
       el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener', id: 'open-link' }, 'Open my page like a visitor'),
-      el('p', { text: 'Photos stay on this phone. Your link shows your words and colours.' }),
+      el('p', { text: 'Your link shows your words, colours, sample pictures and any photos you saved online. Photos added while signed out stay on this phone.' }),
       state.p.length ? el('div', { class: 'plan' }, el('h2', { text: 'Want to share your photos too?' }),
         el('p', { text: 'Save your page as one file with your photos inside. You can send that file to people, and it opens on any phone.' }),
         btn('Save my page with photos', downloadPage)) : null,
@@ -528,8 +599,12 @@
       'Adult content', 'Weapons', 'Scams or get-rich-quick schemes', 'Multi-level marketing (MLM)', 'Anything that needs a licence you don’t have',
       'Fake or copied goods, or other people’s brand names', 'Anything on Stripe’s restricted businesses list'].map(function (x) { return el('li', { text: x }); }));
   }
-  function downloadPage() {
-    var site = renderSite(state, { edit: false, pro: isPro() });
+  async function downloadPage() {
+    var site = renderSite(state, { edit: false, pro: isPro() }), imgs = site.querySelectorAll('img');
+    for (var ii = 0; ii < imgs.length; ii++) {
+      var src = imgs[ii].getAttribute('src');
+      if (src && src.indexOf('data:') !== 0) { try { imgs[ii].setAttribute('src', await blobToDataUrl(await (await fetch(src)).blob())); } catch (e) {} }
+    }
     var html = '<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
       '<title></title><style>body{margin:0}' + SITE_CSS + '</style></head><body>' + site.outerHTML +
       (isPro() ? '' : '<p style="text-align:center;font:14px system-ui;padding:10px">Made with Easy Site Maker (working title), a preview from Makerman Services</p>') + '</body></html>';
@@ -541,6 +616,7 @@
   /* ---------- viewer (someone opened a link) ---------- */
   async function viewer(code) {
     document.body.classList.add('viewing');
+    await manifestReady;
     var d;
     try { d = await unpack(code); } catch (e) { d = null; }
     var t = d && tplById(d.t);
@@ -552,7 +628,8 @@
       return;
     }
     var f = {}; if (d.f && typeof d.f === 'object') Object.keys(t.defaults).concat(['payLabel']).forEach(function (k) { if (typeof d.f[k] === 'string') f[k] = d.f[k].slice(0, 2000); });
-    var st = { t: t.id, c: palById(d.c).id, f: f, b: { type: (d.b && CT[d.b.type]) ? d.b.type : 'none', value: d.b && typeof d.b.value === 'string' ? d.b.value.slice(0, 120) : '' }, p: [], pay: { url: typeof d.pay === 'string' ? d.pay : '' } };
+    var st = { t: t.id, c: palById(d.c).id, f: f, b: { type: (d.b && CT[d.b.type]) ? d.b.type : 'none', value: d.b && typeof d.b.value === 'string' ? d.b.value.slice(0, 120) : '' }, p: [], tr: (typeof d.tr === 'string' && MAN && MAN.trades[d.tr]) ? d.tr : '', pay: { url: typeof d.pay === 'string' ? d.pay : '' } };
+    if (Array.isArray(d.p) && PH && CFG.auth) for (var pi = 0; pi < 4; pi++) st.p.push(PH.ownedPath(d.p[pi], CFG.auth.supabaseUrl) ? d.p[pi] : '');
     var pro = d.pro === 1;
     document.title = st.f.name || t.defaults.name;
     screen(pro ? null : el('div', { class: 'viewer-bar' }, el('span', { text: 'A preview page made with Easy Site Maker (working title).' }), el('a', { href: location.pathname, text: 'Make my own' })),
@@ -725,7 +802,8 @@
     if (state.s === 'link') { linkScreen(); return; }
     state.s = 'edit'; editScreen();
   }
-  function boot() {
+  function boot() { manifestReady.then(boot2, boot2); }
+  function boot2() {
     var h = location.hash;
     if (h.indexOf('#s=') === 0) { viewer(h.slice(3)); return; }
     document.body.classList.remove('viewing');

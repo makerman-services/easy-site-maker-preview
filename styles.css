@@ -76,3 +76,14 @@ body.viewing main{max-width:none;padding:0}
 .card .cover{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-bottom:2px solid #D0D4DA}
 
 input:disabled,textarea:disabled{opacity:.5;cursor:not-allowed;background:#E8EAED}
+
+/* photos */
+.slot{position:relative}
+.photo-ctl{padding:8px 12px 10px;background:#F4F6F8;border-top:1px solid #C9CED6}
+.photo-ctl .btn{margin:0;min-height:48px;width:100%;font-size:17px}
+.rights{font-size:14px;line-height:1.35;color:#2B3038;margin:6px 0 0}
+.photo-msg{font-size:15px;font-weight:700;color:#8A1C1C;margin:6px 0 0;min-height:0}
+.photo-msg:empty{display:none}
+.site .photo-ctl{color:#111}
+.gal .photo-ctl{padding:6px}
+.gal .photo-ctl .btn{font-size:15px;min-height:44px;padding:6px}

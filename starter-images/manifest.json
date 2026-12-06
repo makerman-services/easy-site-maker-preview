@@ -1,0 +1,459 @@
+{
+ "version": 1,
+ "note": "Paths are relative to the app folder. 'interim': true means the picture is an existing Content cover (hero) or a crop of it (section), used until Content Creator's Grok Imagine pictures arrive. Run tools/import_starter_images.py to replace them. Nobody generates or draws pictures in code.",
+ "templates": {
+  "shop": {
+   "hero": {
+    "src": "starter-images/img/shop-hero.jpg",
+    "interim": false,
+    "source_sha256": "53402f2173880f2907b759f6ce6854d697fddbe86714d285426ba5a13ef96dc1",
+    "output_sha256": "2a0bc8681ef57a92cd8b0669d9fe494826398b2edbd8fc2f0a8262cc07e0c445",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/shop-section.jpg",
+    "interim": false,
+    "source_sha256": "f81e3d932b96b2ebf71fc6e1227468677db9ed9f0beb6ff253c787e6b631e8b6",
+    "output_sha256": "8dd81360c9aaffdd8c04af7ecac1e0f70e38359dd71e59b49d4d6afec05cf271",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "booking": {
+   "hero": {
+    "src": "starter-images/img/booking-hero.jpg",
+    "interim": false,
+    "source_sha256": "2c275017265d5ae40b37224a857a91e694d650782ec86bb00f709963b05aff78",
+    "output_sha256": "4e28bea4f0cf3b63d6959ffb940e3b4eadfd0db405e3c178d5e5ab5089acbe5b",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/booking-section.jpg",
+    "interim": false,
+    "source_sha256": "e541893760f5b4a88fdba12b0adcc792f4b23eeb2d77ed37e30c72387f8b825b",
+    "output_sha256": "9cddcc8550eed3151a00b855ee72bf4f6d94b62761b4126c9877f926344e8494",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "linkbio": {
+   "hero": {
+    "src": "starter-images/img/linkbio-hero.jpg",
+    "interim": false,
+    "source_sha256": "f8abb90753f3e4700c112022ad7e0e045faf0d30ef89d93f2f93b6692501edce",
+    "output_sha256": "84288f1b0515c85579dea0e06ee0b4b239b6c6b4e5e160a8bae5c250ee4c0adb",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/linkbio-section.jpg",
+    "interim": false,
+    "source_sha256": "09d6127c9c415bb9f06aab8d6b3f9e2d46fdf23fb417eff7078e3e384c80a35f",
+    "output_sha256": "5370516257fa8d6d7b7b19e8c5f287dc471e6ef329974a7e08b1f8e9fa4354ea",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "business": {
+   "hero": {
+    "src": "starter-images/img/business-hero.jpg",
+    "interim": false,
+    "source_sha256": "e467f883b1b84972c78561a84ca8cc5cdb037458df6d6f817917b45f529f9cf5",
+    "output_sha256": "8062c72a8889b55795f8b1972583bfa59382efcd7483af18e180181022bd1759",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/business-section.jpg",
+    "interim": false,
+    "source_sha256": "166d02e3392a313c4050e9f3f0c4531256e4abf397ebe327a2a55c92da4ca14e",
+    "output_sha256": "ac4cb01d558f6ff398b2e107e7ae4997a87a051d37594bd87292fb1f7a9392f0",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "event": {
+   "hero": {
+    "src": "starter-images/img/event-hero.jpg",
+    "interim": false,
+    "source_sha256": "96c41d23be15af2f635eef142da2becf8b3afff83451ea155e46cfa90369bdf2",
+    "output_sha256": "735658c9db30543786b6ae80c493f4bbd1d9fb4522417e4ac6c432c5b7cb55ae",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/event-section.jpg",
+    "interim": false,
+    "source_sha256": "c9091bdf785127a6a42aa34ac3e597175179486cfe52c9f674feab32dccc7ca1",
+    "output_sha256": "9d5601b5747c88312051358d663c05f71407b359f309aeb2b924e703916d3034",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "portfolio": {
+   "hero": {
+    "src": "starter-images/img/portfolio-hero.jpg",
+    "interim": false,
+    "source_sha256": "4b61e50d5322be80dcce1352b781f1958aaaabada3d02f3855540a9984d9ac47",
+    "output_sha256": "127c5bed0337bf15b727da546f46e6d12daa4caf17304850800d9a61d5671a44",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/portfolio-section.jpg",
+    "interim": false,
+    "source_sha256": "b788d9d40d4b77ea9c11aae8f1473b59d5220bf2186522d8977e0202d159c830",
+    "output_sha256": "7f4821f5ae6cb37cd33ebcbc70f0d35a23c62e1e167abadaae08835449810a54",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "cafe": {
+   "hero": {
+    "src": "starter-images/img/cafe-hero.jpg",
+    "interim": false,
+    "source_sha256": "8f7f842d4956c9037e87bb3357899c998d5bd63a0083b0206c397ccbb25e8c1a",
+    "output_sha256": "0e1fe552fdf01c3b22df514fdae3062d49210db0a25cf064b9fa7e83a4e6b7d9",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/cafe-section.jpg",
+    "interim": false,
+    "source_sha256": "77627e29d0c1d95fe5190819cc7719ee766bb614d8b2ce8e5732a662165afb70",
+    "output_sha256": "6d4fe8f12ae20a373241f5d29afd3bca6b9e373bf493b6782ecdc02965059bc9",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "quote": {
+   "hero": {
+    "src": "starter-images/img/quote-hero.jpg",
+    "interim": false,
+    "source_sha256": "ad22ff5773812cdbad4eb7030ae04e399abbbb2641ebd1435243afe77f9fb2cb",
+    "output_sha256": "1c6e0e52313c4ef80c2ff4c3db7dc1e3ecbfad7403082ff7a044bf8e8f0f42a5",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/quote-section.jpg",
+    "interim": false,
+    "source_sha256": "db8c14b5bff4cea7e3ea4a5e347566f03e33fdf8eadbf1003b601f6e5349bd9c",
+    "output_sha256": "40973f2a6f41c39665b83e97cd1c556e6b88710e31898ce8bbc2e224bc0f4b0e",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "salon": {
+   "hero": {
+    "src": "starter-images/img/salon-hero.jpg",
+    "interim": false,
+    "source_sha256": "8e88c93d41be5200c3c0eb2e0e0d67f6852589698a8a36c4823f7fdb75aaf327",
+    "output_sha256": "cb52608246fa7d35a768ff108109c6524006c2c88b1790f13677b0d3bbc0bade",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/salon-section.jpg",
+    "interim": false,
+    "source_sha256": "c31a6230d02119a14fe27c0724da399580d6fc110e2878923d0da124071f1ddf",
+    "output_sha256": "0a8661473aae8cd16356be847727480bd6f4a3c3544f775d98c72f6d9ec8aadf",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "coach": {
+   "hero": {
+    "src": "starter-images/img/coach-hero.jpg",
+    "interim": false,
+    "source_sha256": "04fd4481f94d7624c20fe7ea3386ec4f77b9179f89f3ec9b194730828022dea2",
+    "output_sha256": "10c14139d3dcca53f5ce8370211cb670e9910ddebfed518e598086c06dd7a3eb",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/coach-section.jpg",
+    "interim": false,
+    "source_sha256": "04a3a00ccd82d932b2914d649a32bafa8be5355164d5a6ddde5d8b65471a2ea1",
+    "output_sha256": "ba218c723c9972357d872874304588377911366f73df0a3ce659560655d6452a",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "realestate": {
+   "hero": {
+    "src": "starter-images/img/realestate-hero.jpg",
+    "interim": false,
+    "source_sha256": "868c3766e522945dac675c2cb3cf1f425255adb2f0bf08ad9404a79b264ecae5",
+    "output_sha256": "8e3bb1f5b5c1cca0be612a40b1eb5d89a288b249e21ef73b1303ece3e2869a60",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/realestate-section.jpg",
+    "interim": false,
+    "source_sha256": "c31092aee140e81aacd1d86f7238bd3f72875a4af7fcfd5689a7585ed9da28db",
+    "output_sha256": "b66ee04fde1578db1ab38a97a6a84f8f1fb5c1a238ffd230d77dbb3d325e46b5",
+    "width": 1000,
+    "height": 750
+   }
+  },
+  "club": {
+   "hero": {
+    "src": "starter-images/img/club-hero.jpg",
+    "interim": false,
+    "source_sha256": "8c6bdaa1d1601ded2b8785dce904b30e796e5a2fbb443f4cc08ab72f75f9181b",
+    "output_sha256": "38560f9d724c0b071b8e2355999aa5e5298000746c1bde1b696561d0ffa356ba",
+    "width": 1600,
+    "height": 900
+   },
+   "section": {
+    "src": "starter-images/img/club-section.jpg",
+    "interim": false,
+    "source_sha256": "d76e871b8a15ee66a8cbddc2ddf045553f7aead5c4be19623d237dac6f141234",
+    "output_sha256": "a93323c868d00bd533d1ca0c12dbc738dadcf75d692498f2058dd9948b2350c0",
+    "width": 1000,
+    "height": 750
+   }
+  }
+ },
+ "trades": {
+  "electrician": {
+   "keywords": [
+    "electrician",
+    "electricians",
+    "electrical",
+    "electric",
+    "sparky",
+    "sparkie",
+    "sparkies",
+    "sparks",
+    "wiring",
+    "rewire",
+    "rewiring",
+    "switchboard",
+    "switchboards",
+    "powerpoint",
+    "powerpoints",
+    "lighting",
+    "downlights",
+    "hot water"
+   ],
+   "hero": {
+    "src": "starter-images/img/electrician-hero.jpg",
+    "interim": false,
+    "source_sha256": "ed9f7295e0dea6187587225b1fe98ad29d72ea43a6d81e32d1709b67ab06a883",
+    "output_sha256": "b4d07a6a78472c270e2e20590c855d250f7fb1aee03c62b45136b78dee42acd4",
+    "width": 1600,
+    "height": 900
+   },
+   "section": null
+  },
+  "plumber": {
+   "keywords": [
+    "plumber",
+    "plumbers",
+    "plumbing",
+    "drain",
+    "drains",
+    "drainage",
+    "blocked",
+    "leak",
+    "leaks",
+    "leaking",
+    "tap",
+    "taps",
+    "toilet",
+    "toilets",
+    "gasfitter",
+    "gasfitting",
+    "hot water",
+    "hot water"
+   ],
+   "hero": {
+    "src": "starter-images/img/plumber-hero.jpg",
+    "interim": false,
+    "source_sha256": "85dda42906b143797ca83b66a7ba526ecdf050a11805f1466bf67e961b8f4b1f",
+    "output_sha256": "af88e5b084b10aa92604a71c9341687b7fb365b8705757e392091f52c07fb223",
+    "width": 1600,
+    "height": 900
+   },
+   "section": null
+  },
+  "cleaner": {
+   "keywords": [
+    "cleaner",
+    "cleaners",
+    "cleaning",
+    "cleans",
+    "clean",
+    "maid",
+    "housekeeping",
+    "carpet",
+    "vacate",
+    "bond clean",
+    "pressure washing",
+    "window cleaning",
+    "pressure washing"
+   ],
+   "hero": {
+    "src": "starter-images/img/cleaner-hero.jpg",
+    "interim": false,
+    "source_sha256": "ea3430904cf980c2dff4dfac2076c4ab1c52523da079d4046bf10ee2df3e3a67",
+    "output_sha256": "378890cfe69ed5372976481d65c2644c633dc001da3edad5addb1e7f5435a468",
+    "width": 1600,
+    "height": 900
+   },
+   "section": null
+  },
+  "landscaper": {
+   "keywords": [
+    "landscaper",
+    "landscapers",
+    "landscaping",
+    "lawn",
+    "lawns",
+    "mowing",
+    "mower",
+    "garden",
+    "gardens",
+    "gardening",
+    "gardener",
+    "gardeners",
+    "hedge",
+    "hedges",
+    "paving",
+    "turf",
+    "mulch"
+   ],
+   "hero": {
+    "src": "starter-images/img/landscaper-hero.jpg",
+    "interim": false,
+    "source_sha256": "be0a99e11736ce2aaf24ba19a43648f520fe2fd8e64c8d2638184481321895a4",
+    "output_sha256": "1fa28f11ff83ac5e45396767abec0170a2eed662ad3e451c0b88f7499e41a7e5",
+    "width": 1600,
+    "height": 900
+   },
+   "section": null
+  },
+  "builder": {
+   "keywords": [
+    "builder",
+    "builders",
+    "building",
+    "carpenter",
+    "carpenters",
+    "carpentry",
+    "renovation",
+    "renovations",
+    "renovating",
+    "construction",
+    "extension",
+    "extensions",
+    "decking",
+    "deck",
+    "bricklayer",
+    "tiler",
+    "tiling",
+    "concreter"
+   ],
+   "hero": {
+    "src": "starter-images/img/builder-hero.jpg",
+    "interim": false,
+    "source_sha256": "43a5c84a8467c083aac1a0b1c2ae80dd66158ab0bf5504a5a687b727cab349e7",
+    "output_sha256": "2a2450a2efaa43d9dd92589f4f30015ef9eea1b8cad435a790601ddf0980f8fb",
+    "width": 1600,
+    "height": 900
+   },
+   "section": null
+  },
+  "mechanic": {
+   "keywords": [
+    "mechanic",
+    "mechanics",
+    "mechanical",
+    "automotive",
+    "tyres",
+    "tyre",
+    "brakes",
+    "servicing",
+    "roadworthy",
+    "rego",
+    "panelbeater",
+    "car repairs",
+    "car service",
+    "mobile mechanic"
+   ],
+   "hero": {
+    "src": "starter-images/img/mechanic-hero.jpg",
+    "interim": false,
+    "source_sha256": "bca22544f19a8bad185ebfd0dcad5790bccb8d23d43191bd73ba953c7ae9f626",
+    "output_sha256": "dac5ff79849a214c1bf92cf783e42c5b1e06679adc09b21b42ae3ec51c19fbe0",
+    "width": 1600,
+    "height": 900
+   },
+   "section": null
+  },
+  "beauty": {
+   "keywords": [
+    "beauty",
+    "beautician",
+    "salon",
+    "nails",
+    "nail",
+    "lashes",
+    "lash",
+    "brows",
+    "makeup",
+    "facial",
+    "facials",
+    "waxing",
+    "spa",
+    "hairdresser",
+    "hairdressing",
+    "hair",
+    "stylist"
+   ],
+   "hero": {
+    "src": "starter-images/img/beauty-hero.jpg",
+    "interim": false,
+    "source_sha256": "2468fa8393a4755602714e142000cb7d8a06cb42dc40fffd16dda2e3565ab946",
+    "output_sha256": "f21092e588d2e11d023c0c9c48580ce668608f72890cde03711b3d87d9a92659",
+    "width": 1600,
+    "height": 900
+   },
+   "section": null
+  },
+  "office": {
+   "keywords": [
+    "office",
+    "admin",
+    "bookkeeper",
+    "bookkeeping",
+    "bookkeepers",
+    "accountant",
+    "accounting",
+    "consultant",
+    "consulting",
+    "secretary",
+    "paperwork",
+    "tax",
+    "invoicing",
+    "receptionist",
+    "virtual assistant",
+    "data entry"
+   ],
+   "hero": {
+    "src": "starter-images/img/office-hero.jpg",
+    "interim": false,
+    "source_sha256": "52eb5cbb74d1dfe83a701cdf2a4c26f8ab5b4e25b41d4de9a42c8624dca098fb",
+    "output_sha256": "2dafc5cbceba1bc3e3478255e6c36866f9f025e24fae8a2e9e186ae5c313b029",
+    "width": 1600,
+    "height": 900
+   },
+   "section": null
+  }
+ }
+}
