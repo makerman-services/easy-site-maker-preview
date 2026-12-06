@@ -5,7 +5,8 @@
   var TPL = window.ESM_TEMPLATES, PAL = window.ESM_COLOURS, HINTS = window.ESM_HINTS || {}, CFG = window.ESM_CONFIG || {};
   var KEY = 'esm-v1', ACCT = 'esm-account-v1';
   var app = document.getElementById('app'), sheetRoot = document.getElementById('sheet-root'), savedEl = document.getElementById('saved');
-  var state = null, undoS = [], redoS = [], aux = null, account = loadJSON(ACCT) || { pro: false };
+  var state = null, undoS = [], redoS = [], aux = null, account = loadJSON(ACCT) || {};
+  var IDENT = 'Makerman Services, ABN [ABN once Mal confirms it]';
 
   /* ---------- helpers ---------- */
   function el(tag, attrs) {
@@ -40,7 +41,58 @@
       el('div', {}, el('div', { text: extra || h.hint || '' }), h.stuck ? el('details', {}, el('summary', { text: 'Stuck?' }), el('div', { text: h.stuck })) : null));
   }
   function screen() { app.innerHTML = ''; for (var i = 0; i < arguments.length; i++) add(app, arguments[i]); window.scrollTo(0, 0); }
-  function isPro() { return !!account.pro; }
+  function isPro() {
+    var st = account.sub && account.sub.status;
+    return st === 'active' || st === 'trialing';
+  }
+  function jwtSub(token) {
+    try {
+      var p = String(token || '').split('.')[1];
+      if (!p) return null;
+      var json = JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/')));
+      return json.sub || null;
+    } catch (e) { return null; }
+  }
+  function signedIn() { return !!(account && account.token && (account.userId || jwtSub(account.token))); }
+  function userId() { return (account && account.userId) || jwtSub(account && account.token); }
+  function formatUntil(iso) {
+    if (!iso) return '';
+    try { return new Date(iso).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', dateStyle: 'medium' }); }
+    catch (e) { return ''; }
+  }
+  function payLinkBase(u) {
+    try {
+      var x = new URL(u);
+      if (x.protocol !== 'https:' || x.hostname !== 'buy.stripe.com') return '';
+      return x.origin + x.pathname;
+    } catch (e) { return ''; }
+  }
+  function withCheckoutParams(base) {
+    var b = payLinkBase(base);
+    if (!PAY_RE.test(b) || !signedIn()) return b;
+    var x = new URL(b);
+    var id = userId();
+    if (id) x.searchParams.set('client_reference_id', id);
+    if (account.email) x.searchParams.set('prefilled_email', account.email);
+    return x.toString();
+  }
+  async function refreshSub() {
+    account.sub = null;
+    if (!signedIn() || !CFG.auth || !CFG.auth.supabaseUrl || !CFG.auth.supabaseAnonKey) { saveAccount(); return; }
+    try {
+      var r = await fetch(CFG.auth.supabaseUrl.replace(/\/$/, '') + '/rest/v1/subscriptions?select=*&limit=1', {
+        headers: { apikey: CFG.auth.supabaseAnonKey, Authorization: 'Bearer ' + account.token, Accept: 'application/json' }
+      });
+      if (r.status === 401) { account.token = null; saveAccount(); return; }
+      if (!r.ok) { saveAccount(); return; }
+      var rows = await r.json();
+      account.sub = (rows && rows[0]) || null;
+    } catch (e) { account.sub = null; }
+    saveAccount();
+  }
+  var ACL_TEXT = 'Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If the service has a major failure you can choose a refund or compensation for the drop in value; for other failures you\'re entitled to a fix, a replacement or a refund as the law provides. To ask, contact makermanservices@gmail.com.';
+  var CANCEL_TEXT = 'To cancel, email makermanservices@gmail.com and we will cancel within 1 business day. Pro runs to the end of the period you paid for. No exit fees.';
+
 
   /* ---------- saving ---------- */
   var saveTimer;
@@ -242,14 +294,14 @@
   }
   /* Stripe Payment Link: TEST links only in this preview (buy.stripe.com/test_...). Never keys, never card details. */
   var PAY_RE = /^https:\/\/buy\.stripe\.com\/test_[A-Za-z0-9]{6,64}$/;
-  var PAY_ANY = /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]{6,70}$/;
+  var PAY_LIVE = /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]{6,64}$/;
   function payCheck(u) {
     u = String(u || '').trim();
     if (!u) return { ok: false, msg: '' };
     if (/sk_|rk_|pk_|whsec_/.test(u)) return { ok: false, msg: 'That looks like a secret key. Never paste keys here. Only paste a Payment Link.' };
     if (/\b\d{13,19}\b/.test(u.replace(/[\s-]/g, ''))) return { ok: false, msg: 'Never paste card numbers here.' };
-    if (PAY_RE.test(u)) return { ok: true, url: u };
-    if (PAY_ANY.test(u)) return { ok: false, msg: 'This preview only accepts test links (they start with https://buy.stripe.com/test_). Real payments are not switched on yet.' };
+    var b = payLinkBase(u) || u;
+    if (PAY_RE.test(b) || (PAY_LIVE.test(b) && b.indexOf('/test_') < 0)) return { ok: true, url: b };
     return { ok: false, msg: 'That isn’t a Stripe Payment Link. It should start with https://buy.stripe.com/' };
   }
 
@@ -505,45 +557,42 @@
     document.title = st.f.name || t.defaults.name;
     screen(pro ? null : el('div', { class: 'viewer-bar' }, el('span', { text: 'A preview page made with Easy Site Maker (working title).' }), el('a', { href: location.pathname, text: 'Make my own' })),
       renderSite(st, { edit: false, pro: pro }),
-      el('p', { class: 'pad note' }, 'See something that breaks the rules? Tell makermanservices@gmail.com and quote page ', el('b', { text: String(d.id || '').replace(/[^a-f0-9]/g, '') }), '.'));
+      el('p', { class: 'pad note' }, 'Report a site: email makermanservices@gmail.com and quote page ', el('b', { text: String(d.id || '').replace(/[^a-f0-9]/g, '') }), '. We will take it down within 1 business day if it breaks the rules.'));
   }
 
   /* ---------- extra screens ---------- */
   function openAux(name) { aux = name; render(); }
   function back() { aux = null; render(); }
   function plansScreen() {
-    var tog = el('input', { type: 'checkbox', id: 'pro-toggle', style: 'width:32px;height:32px' }); tog.checked = isPro();
-    tog.addEventListener('change', function () { account.pro = tog.checked; saveAccount(); render(); });
-    screen(el('h1', { text: 'Free and Pro plans' }), hint('', 'Free is enough to make a page and share your link. Pro adds extras. In this preview nothing is charged.'),
+    var pay = CFG.pay || {};
+    var cancel = 'Cancel any time online from your account page, or email makermanservices@gmail.com and we will cancel within 1 business day. Pro runs to the end of the period you paid for. No exit fees.';
+    function upgrade(id, url, label) {
+      if (!url || !PAY_RE.test(payLinkBase(url) || url)) return el('p', { class: 'note', text: 'The test checkout is not wired yet.' });
+      if (!signedIn()) return el('button', { type: 'button', class: 'btn primary', id: id, onclick: function () { openAux('signin'); } }, 'Sign in to upgrade (TEST checkout — no real charge)');
+      return el('a', { class: 'btn primary', href: withCheckoutParams(url), target: '_blank', rel: 'noopener noreferrer', id: id }, label);
+    }
+    var status = isPro() ? el('p', { id: 'pro-status', style: 'font-weight:800', text: 'Pro active until ' + (formatUntil(account.sub && account.sub.current_period_end) || 'the end of your paid period') }) : null;
+    screen(el('h1', { text: 'Free and Pro plans' }), hint('', 'Free is enough to make a page and share your link. Pro adds extras. In this preview, the Upgrade checkout is TEST mode only: no real charge.'),
+      el('p', { class: 'note', id: 'seller-identity', text: IDENT + ' · makermanservices@gmail.com' }),
       el('div', { class: 'plan' }, el('h2', { text: 'Free' }), el('p', { text: 'No cost' }),
         el('ul', {}, ['6 starting points', 'Tap to change words, colours and photos', 'Your free link to share', 'A small “Made with Easy Site Maker” note on your page'].map(function (x) { return el('li', { text: x }); }))),
       el('div', { class: 'plan' }, el('h2', {}, 'Pro ', el('span', { class: 'badge', text: 'Pro' })),
+        status,
         el('ul', {}, ['A Pay button that uses your own Stripe Payment Link', 'Use your own web address', '6 more starting points (cafe menu, tradie quotes, salon, classes, home for sale, clubs)', 'No “Made with” note on your page'].map(function (x) { return el('li', { text: x }); })),
-        (function () {
-          var acl = 'Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If the service has a major failure you can choose a refund or compensation for the drop in value; for other failures you\'re entitled to a fix, a replacement or a refund as the law provides. To ask, contact makermanservices@gmail.com.';
-          var cancel = 'Cancel any time online from your account page, and you keep Pro until the end of the period you paid for. No exit fees.';
-          function upgrade(id, url, label) {
-            return (url && PAY_RE.test(url)) ? el('a', { class: 'btn primary', href: url, target: '_blank', rel: 'noopener noreferrer', id: id }, label)
-              : el('p', { class: 'note', text: 'The test checkout is not wired yet.' });
-          }
-          var pay = CFG.pay || {};
-          return [
-            el('div', { class: 'plan', id: 'pro-monthly' },
-              el('p', { style: 'font-size:22px;font-weight:800', text: 'A$9 (AUD) per month' }),
-              el('p', { style: 'font-weight:700', text: 'Renews automatically every month until you cancel.' }),
-              el('p', { text: cancel }),
-              el('p', { class: 'note', text: acl }),
-              upgrade('pro-test-checkout-monthly', pay.monthlyUrl, 'Upgrade (TEST checkout — A$9 (AUD) per month, no real charge)')),
-            el('div', { class: 'plan', id: 'pro-yearly' },
-              el('p', { style: 'font-size:22px;font-weight:800', text: 'A$79 (AUD) per year' }),
-              el('p', { style: 'font-weight:700', text: 'Save A$29 a year compared with monthly' }),
-              el('p', { style: 'font-weight:700', text: 'Renews automatically every year until you cancel.' }),
-              el('p', { text: cancel }),
-              el('p', { class: 'note', text: acl }),
-              upgrade('pro-test-checkout-yearly', pay.yearlyUrl, 'Upgrade (TEST checkout — A$79 (AUD) per year, no real charge)'))
-          ];
-        })(),
-        el('label', { class: 'toggle', for: 'pro-toggle' }, el('span', { text: 'Turn on Pro on this phone only (no payment)' }), tog)),
+        el('div', { class: 'plan', id: 'pro-monthly' },
+          el('p', { style: 'font-size:22px;font-weight:800', text: 'A$9 (AUD) per month' }),
+          el('p', { style: 'font-weight:700', text: 'Renews automatically every month until you cancel.' }),
+          el('p', { text: cancel }),
+          el('p', { class: 'note', text: ACL_TEXT }),
+          upgrade('pro-test-checkout-monthly', pay.monthlyUrl, 'Upgrade (TEST checkout — A$9 (AUD) per month, no real charge)')),
+        el('div', { class: 'plan', id: 'pro-yearly' },
+          el('p', { style: 'font-size:22px;font-weight:800', text: 'A$79 (AUD) per year' }),
+          el('p', { style: 'font-weight:700', text: 'Save A$29 a year compared with monthly' }),
+          el('p', { style: 'font-weight:700', text: 'Renews automatically every year until you cancel.' }),
+          el('p', { text: cancel }),
+          el('p', { class: 'note', text: ACL_TEXT }),
+          upgrade('pro-test-checkout-yearly', pay.yearlyUrl, 'Upgrade (TEST checkout — A$79 (AUD) per year, no real charge)'))),
+      el('p', { class: 'note', text: 'Nothing on this page is pre-ticked. Pro is only switched on after Stripe confirms your test payment.' }),
       el('p', {}, el('a', { href: 'terms.html', text: 'Terms (draft)' }), ' · ', el('a', { href: 'privacy.html', text: 'Privacy notice (draft)' })),
       btn('Back', back, 'primary'));
   }
@@ -607,9 +656,13 @@
           body: JSON.stringify({ email: em.value.trim(), password: pw.value }) });
         var j = await r.json().catch(function () { return {}; });
         if (!r.ok) { msg.textContent = (j.msg || j.error_description || j.message || 'That didn’t work. Please check and try again.'); return; }
-        var user = j.user || j;
-        account.email = (user && user.email) || em.value.trim(); account.token = j.access_token || null; saveAccount();
-        pw.value = ''; openAux('account');
+        var user = j.user || {};
+        account.email = user.email || em.value.trim();
+        account.token = j.access_token || null;
+        account.userId = user.id || jwtSub(j.access_token);
+        pw.value = '';
+        await refreshSub();
+        openAux('account');
       } catch (e) { msg.textContent = 'Couldn’t reach sign-in. Please try again.'; }
     }
     screen(el('h1', { text: mode === 'create' ? 'Create an account' : 'Sign in' }),
@@ -624,23 +677,48 @@
       mode === 'create' ? btn('I already have an account', function () { signinScreen('login'); }) : btn('New accounts are not open in this preview', function () { signinScreen('create'); }),
       mode === 'login' ? (CFG.auth && CFG.auth.resetEmails ? btn('Forgot my password', function () { msg.textContent = 'Password reset is coming later.'; }) :
         el('p', { class: 'note', text: 'Forgot your password? We can’t send reset emails in this preview. Contact makermanservices@gmail.com for help.' })) : null,
-      el('p', { class: 'note', text: 'Makerman Services · makermanservices@gmail.com' }),
+      el('p', { class: 'note', text: IDENT + ' · makermanservices@gmail.com' }),
       btn('Back', back));
   }
   function accountScreen() {
+    var until = formatUntil(account.sub && account.sub.current_period_end);
     screen(el('h1', { text: 'My account' }), hint('', 'You can change or cancel your plan here at any time.'),
+      el('p', { class: 'note', text: IDENT + ' · makermanservices@gmail.com' }),
       el('p', { text: account.email ? 'Signed in as ' + account.email : 'Not signed in (preview).' }),
-      el('div', { class: 'plan' }, el('h2', { text: 'My plan: ' + (isPro() ? 'Pro (test)' : 'Free') }),
-        isPro() ? btn('Cancel Pro (test)', function () { account.pro = false; saveAccount(); render(); }, 'danger') : btn('See plans', function () { openAux('plans'); })),
-      btn('Sign out', function () { account = { pro: account.pro }; saveAccount(); back(); }),
+      el('div', { class: 'plan' },
+        el('h2', { id: 'account-plan', text: 'My plan: ' + (isPro() ? 'Pro' : 'Free') }),
+        isPro() ? el('p', { id: 'pro-status', style: 'font-weight:800', text: 'Pro active until ' + (until || 'the end of your paid period') }) : el('p', { text: 'Pro is only switched on after Stripe confirms a test payment.' }),
+        el('p', { text: CANCEL_TEXT }),
+        el('p', { class: 'note', text: ACL_TEXT }),
+        btn('See plans', function () { openAux('plans'); })),
+      btn('Sign out', function () { account = {}; saveAccount(); back(); }),
       btn('Back', back, 'primary'));
+  }
+  function paidScreen() {
+    var until = formatUntil(account.sub && account.sub.current_period_end);
+    var amount = account.sub && account.sub.amount_total != null ? ('A$' + (account.sub.amount_total / 100).toFixed(2) + ' (' + String(account.sub.currency || 'AUD').toUpperCase() + ')') : '';
+    var receipt = account.sub && account.sub.receipt_url;
+    screen(el('h1', { text: 'Payment received' }),
+      el('p', { class: 'note', text: IDENT + ' · makermanservices@gmail.com' }),
+      hint('', 'This is a TEST checkout. No real charge. We do not send emails. Please keep your receipt from this page.'),
+      isPro()
+        ? el('div', { class: 'plan', id: 'receipt-summary' },
+            el('h2', { text: 'Your receipt' }),
+            el('p', { text: 'Plan: Pro ' + ((account.sub && account.sub.plan) || '') }),
+            amount ? el('p', { text: 'Amount: ' + amount }) : null,
+            el('p', { id: 'pro-status', text: 'Pro active until ' + (until || 'the end of your paid period') }),
+            receipt ? el('p', {}, el('a', { href: receipt, target: '_blank', rel: 'noopener noreferrer', id: 'stripe-receipt-link', text: "Open Stripe's receipt" })) : el('p', { class: 'note', text: "If you still have Stripe's checkout page open, that page also has your receipt." }))
+        : el('p', { id: 'payment-pending', text: 'We are confirming your payment. Pro will switch on once Stripe has told us it succeeded. You can refresh this page in a moment.' }),
+      el('p', { text: CANCEL_TEXT }),
+      el('p', { class: 'note', text: ACL_TEXT }),
+      btn('Back to my page', function () { history.replaceState({}, '', location.pathname); aux = null; render(); }, 'primary'));
   }
 
   /* ---------- router ---------- */
   function render() {
     sheetRoot.innerHTML = '';
     if (aux) {
-      ({ plans: plansScreen, payhelp: payHelpScreen, domain: domainScreen, signin: signinScreen, account: accountScreen })[aux]();
+      ({ plans: plansScreen, payhelp: payHelpScreen, domain: domainScreen, signin: signinScreen, account: accountScreen, paid: paidScreen })[aux]();
       return;
     }
     if (!state) { startScreen(); return; }
@@ -652,14 +730,19 @@
     var h = location.hash;
     if (h.indexOf('#s=') === 0) { viewer(h.slice(3)); return; }
     document.body.classList.remove('viewing');
-    var s = loadJSON(KEY);
-    state = (s && s.t && tplById(s.t)) ? s : null;
+    account = loadJSON(ACCT) || {};
+    if ('pro' in account) delete account.pro;
+    var saved = loadJSON(KEY);
+    state = (saved && saved.t && tplById(saved.t)) ? saved : null;
     if (state && !state.s) state.s = 'edit';
     if (state) showSaved('Saved ✓');
     aux = null;
     if (!state || state.s === 'start') state = null;
-    if (state) { /* resume where they were */ }
-    render();
+    var paid = new URLSearchParams(location.search).get('paid') === '1' || h === '#paid';
+    if (paid) aux = 'paid';
+    var go = function () { render(); };
+    if (signedIn() || paid) refreshSub().then(go, go);
+    else go();
   }
   window.addEventListener('hashchange', boot);
   document.addEventListener('keydown', function (e) {
