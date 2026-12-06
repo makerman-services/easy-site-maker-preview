@@ -965,11 +965,11 @@
     var pay = CFG.pay || {};
     function upgrade(id, url, label) {
       if (!url || !PAY_RE.test(payLinkBase(url) || url)) return el('p', { class: 'note', text: 'The test checkout is not wired yet.' });
-      if (!signedIn()) return el('button', { type: 'button', class: 'btn primary', id: id, onclick: function () { openAux('signin'); } }, 'Sign in to upgrade (TEST checkout — no real charge)');
+      if (!signedIn()) return el('button', { type: 'button', class: 'btn primary', id: id, onclick: function () { openAux('signin'); } }, 'Sign in to upgrade');
       return el('a', { class: 'btn primary', href: withCheckoutParams(url), target: '_blank', rel: 'noopener noreferrer', id: id }, label);
     }
     var status = isPro() ? el('p', { id: 'pro-status', style: 'font-weight:800', text: 'Pro active until ' + (formatUntil(account.sub && account.sub.current_period_end) || 'the end of your paid period') }) : null;
-    screen(el('h1', { text: 'Free and Pro plans' }), hint('', 'Free is enough to make a page and share your link. Pro adds extras. In this preview, the Upgrade checkout is TEST mode only: no real charge.'),
+    screen(el('h1', { text: 'Free and Pro plans' }), hint('', 'Free is enough to make a page and share your link. Pro adds extras.'),
       el('p', { class: 'note', id: 'seller-identity', text: IDENT + ' · makermanservices@gmail.com' }),
       el('div', { class: 'plan' }, el('h2', { text: 'Free' }), el('p', { text: 'No cost' }),
         el('ul', {}, ['6 starting points', 'Tap to change words, colours and photos', 'Your free link to share', 'A small “Made with Easy Site Maker” note on your page'].map(function (x) { return el('li', { text: x }); }))),
@@ -981,14 +981,14 @@
           el('p', { style: 'font-weight:700', text: 'Renews automatically every month until you cancel.' }),
           el('p', { text: CANCEL_TEXT }),
           el('p', { class: 'note', text: ACL_TEXT }),
-          upgrade('pro-test-checkout-monthly', pay.monthlyUrl, 'Upgrade (TEST checkout — A$9 (AUD) per month, no real charge)')),
+          upgrade('pro-test-checkout-monthly', pay.monthlyUrl, 'Upgrade (A$9 (AUD) per month)')),
         el('div', { class: 'plan', id: 'pro-yearly' },
           el('p', { style: 'font-size:22px;font-weight:800', text: 'A$79 (AUD) per year' }),
           el('p', { style: 'font-weight:700', text: 'Save A$29 a year compared with monthly' }),
           el('p', { style: 'font-weight:700', text: 'Renews automatically every year until you cancel.' }),
           el('p', { text: CANCEL_TEXT }),
           el('p', { class: 'note', text: ACL_TEXT }),
-          upgrade('pro-test-checkout-yearly', pay.yearlyUrl, 'Upgrade (TEST checkout — A$79 (AUD) per year, no real charge)'))),
+          upgrade('pro-test-checkout-yearly', pay.yearlyUrl, 'Upgrade (A$79 (AUD) per year)'))),
       el('p', { class: 'note', text: 'Nothing on this page is pre-ticked. Pro is only switched on after Stripe confirms your test payment.' }),
       el('p', {}, el('a', { href: 'terms.html', text: 'Terms (draft)' }), ' · ', el('a', { href: 'privacy.html', text: 'Privacy notice (draft)' })),
       btn('Back', back, 'primary'));
@@ -1097,7 +1097,7 @@
     var receipt = account.sub && account.sub.receipt_url;
     screen(el('h1', { text: 'Payment received' }),
       el('p', { class: 'note', text: IDENT + ' · makermanservices@gmail.com' }),
-      hint('', 'This is a TEST checkout. No real charge. We do not send emails. Please keep your receipt from this page.'),
+      hint('', 'We do not send emails. Please keep your receipt from this page.'),
       isPro()
         ? el('div', { class: 'plan', id: 'receipt-summary' },
             el('h2', { text: 'Your receipt' }),
