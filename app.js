@@ -418,7 +418,8 @@
         lab.addEventListener('input', function () { state.f.buttonLabel = lab.value.trim(); onchange(); });
         add(wrap, [el('label', { class: 'lbl', for: 'contact-value', text: c.ask }), inp,
           el('label', { class: 'lbl', for: 'contact-label', text: 'What should the button say?' }), lab,
-          el('p', { class: 'note', text: 'The button opens the phone’s own call, text or email app. We never send anything for you.' })]);
+          el('p', { class: 'note', text: 'The button opens the phone’s own call, text or email app. We never send anything for you.' }),
+          (state && typeOf(state) && typeOf(state).contactHint) ? el('p', { class: 'note contact-hint', id: 'contact-hint', text: typeOf(state).contactHint }) : null]);
       }
     }
     draw();
@@ -760,7 +761,9 @@
       var ar = mk('d-area', 'Area you cover (optional)', 'text', 'For example: Inner West, Parramatta', state.f.area);
       var yr = mk('d-years', 'Years in business (optional)', 'text', 'For example: 8', state.f.years, { inputmode: 'numeric' });
       var hr = el('textarea', { id: 'd-hours', placeholder: 'For example:\nMon to Fri 7am to 5pm\nSat 8am to 12pm' }); hr.value = state.f.hours || '';
+      var tyD = typeOf(state);
       sheet('Your details', [el('p', { class: 'note', text: 'Only fill in what’s true. Anything you leave blank doesn’t show on your page.' }),
+        tyD && tyD.contactHint ? el('p', { class: 'note contact-hint', text: tyD.contactHint }) : null,
         lic[0], lic[1], el('label', { class: 'toggle', for: 'd-licensed' }, el('span', { text: 'Show “Licensed” (only if you hold the licence your work needs)' }), lchk),
         ar[0], ar[1], yr[0], yr[1], el('label', { class: 'lbl', for: 'd-hours', text: 'Opening hours (optional)' }), hr], function () {
         commit(function () {

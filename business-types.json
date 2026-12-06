@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Business types for the picker. Every field is a starting point the customer can edit. Images: 'hero' is types/<id> when Content's own picture is imported (starter-images/types/<id>-hero.jpg, manifest 'types'), else the nearest existing starter image (trades/<id> or templates/<id>); 'fallback' is used if the types picture is missing. heroLayout 'wide' shows the whole picture with the words below it (subject sits left). Regulated types: neutral words, no outcome or guarantee claims, reviews off by default, and an editor hint (wording list: REGULATED-PLACEHOLDERS.md).",
+ "note": "Business types for the picker. Every field is a starting point the customer can edit. Images: 'hero' is types/<id> when Content's own picture is imported (starter-images/types/<id>-hero.jpg, manifest 'types'), else the nearest existing starter image (trades/<id> or templates/<id>); 'fallback' is used if the types picture is missing. heroLayout 'wide' shows the whole picture with the words below it (subject sits left). Regulated types: neutral words, no outcome or guarantee claims, reviews off by default, and an editor hint (wording list: REGULATED-PLACEHOLDERS.md). contactHint: hint text shown next to the contact fields for licensed building and electrical trades (nothing is forced).",
  "cta": {
   "book": "Book now",
   "call": "Call now",
@@ -315,7 +315,8 @@
     "area": "Service area",
     "hours": "Opening hours",
     "reviews": "What customers say"
-   }
+   },
+   "contactHint": "In NSW, show your licence or business name, licence number and category, and business phone."
   },
   {
    "id": "waterproofer",
@@ -359,7 +360,8 @@
     "hours": "Opening hours",
     "reviews": "What customers say"
    },
-   "fallback": "trades/plumber"
+   "fallback": "trades/plumber",
+   "contactHint": "In NSW, show your licence or business name, licence number and category, and business phone."
   },
   {
    "id": "electrician",
@@ -400,7 +402,8 @@
     "area": "Service area",
     "hours": "Opening hours",
     "reviews": "What customers say"
-   }
+   },
+   "contactHint": "In NSW, show your licence or business name, licence number and category, and business phone."
   },
   {
    "id": "plumber",
@@ -442,7 +445,8 @@
     "area": "Service area",
     "hours": "Opening hours",
     "reviews": "What customers say"
-   }
+   },
+   "contactHint": "In NSW, show your licence or business name, licence number and category, and business phone."
   },
   {
    "id": "painter",
@@ -480,7 +484,8 @@
     "hours": "Opening hours",
     "reviews": "What customers say"
    },
-   "fallback": "templates/business"
+   "fallback": "templates/business",
+   "contactHint": "In NSW, show your licence or business name, licence number and category, and business phone."
   },
   {
    "id": "landscaper",
@@ -566,7 +571,8 @@
     "hours": "Opening hours",
     "reviews": "What customers say"
    },
-   "fallback": "templates/realestate"
+   "fallback": "templates/realestate",
+   "contactHint": "In NSW, show your licence or business name, licence number and category, and business phone."
   },
   {
    "id": "tiler",
@@ -605,7 +611,8 @@
     "hours": "Opening hours",
     "reviews": "What customers say"
    },
-   "fallback": "templates/business"
+   "fallback": "templates/business",
+   "contactHint": "In NSW, show your licence or business name, licence number and category, and business phone."
   },
   {
    "id": "carpenter",
@@ -646,7 +653,8 @@
     "hours": "Opening hours",
     "reviews": "What customers say"
    },
-   "fallback": "templates/quote"
+   "fallback": "templates/quote",
+   "contactHint": "In NSW, show your licence or business name, licence number and category, and business phone."
   },
   {
    "id": "locksmith",
