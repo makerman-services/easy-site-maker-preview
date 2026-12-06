@@ -565,7 +565,6 @@
   function back() { aux = null; render(); }
   function plansScreen() {
     var pay = CFG.pay || {};
-    var cancel = 'Cancel any time online from your account page, or email makermanservices@gmail.com and we will cancel within 1 business day. Pro runs to the end of the period you paid for. No exit fees.';
     function upgrade(id, url, label) {
       if (!url || !PAY_RE.test(payLinkBase(url) || url)) return el('p', { class: 'note', text: 'The test checkout is not wired yet.' });
       if (!signedIn()) return el('button', { type: 'button', class: 'btn primary', id: id, onclick: function () { openAux('signin'); } }, 'Sign in to upgrade (TEST checkout — no real charge)');
@@ -582,14 +581,14 @@
         el('div', { class: 'plan', id: 'pro-monthly' },
           el('p', { style: 'font-size:22px;font-weight:800', text: 'A$9 (AUD) per month' }),
           el('p', { style: 'font-weight:700', text: 'Renews automatically every month until you cancel.' }),
-          el('p', { text: cancel }),
+          el('p', { text: CANCEL_TEXT }),
           el('p', { class: 'note', text: ACL_TEXT }),
           upgrade('pro-test-checkout-monthly', pay.monthlyUrl, 'Upgrade (TEST checkout — A$9 (AUD) per month, no real charge)')),
         el('div', { class: 'plan', id: 'pro-yearly' },
           el('p', { style: 'font-size:22px;font-weight:800', text: 'A$79 (AUD) per year' }),
           el('p', { style: 'font-weight:700', text: 'Save A$29 a year compared with monthly' }),
           el('p', { style: 'font-weight:700', text: 'Renews automatically every year until you cancel.' }),
-          el('p', { text: cancel }),
+          el('p', { text: CANCEL_TEXT }),
           el('p', { class: 'note', text: ACL_TEXT }),
           upgrade('pro-test-checkout-yearly', pay.yearlyUrl, 'Upgrade (TEST checkout — A$79 (AUD) per year, no real charge)'))),
       el('p', { class: 'note', text: 'Nothing on this page is pre-ticked. Pro is only switched on after Stripe confirms your test payment.' }),
