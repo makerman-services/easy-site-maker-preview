@@ -572,7 +572,9 @@
     mode = mode || 'create';
     var on = CFG.auth && CFG.auth.enabled && CFG.auth.supabaseUrl && CFG.auth.supabaseAnonKey;
     var em = el('input', { type: 'email', id: 'su-email', autocomplete: 'email', placeholder: 'you@example.com' });
-    var pw = el('input', { type: 'password', id: 'su-pass', autocomplete: mode === 'create' ? 'new-password' : 'current-password', style: 'width:100%;min-height:56px;font:inherit;padding:12px;border:2px solid #5F6670;border-radius:12px' });
+    var pwAttrs = { type: 'password', id: 'su-pass', autocomplete: mode === 'create' ? 'new-password' : 'current-password', style: 'width:100%;min-height:56px;font:inherit;padding:12px;border:2px solid #5F6670;border-radius:12px' };
+    if (!on) pwAttrs.disabled = true;
+    var pw = el('input', pwAttrs);
     var agree = el('input', { type: 'checkbox', id: 'su-agree', style: 'width:32px;height:32px' });
     var msg = el('p', { role: 'alert', id: 'su-msg', style: 'font-weight:700' });
     async function go() {
@@ -595,6 +597,7 @@
       hint('', 'Use your email and a password. We won’t send you any emails.'),
       el('label', { class: 'lbl', for: 'su-email', text: 'Your email' }), em,
       el('label', { class: 'lbl', for: 'su-pass', text: mode === 'create' ? 'Make a password (at least 8 letters or numbers)' : 'Your password' }), pw,
+      on ? null : el('p', { class: 'note', id: 'su-pass-off', text: "Sign-in isn't switched on in this preview yet." }),
       mode === 'create' ? el('label', { class: 'toggle', for: 'su-agree' }, el('span', {}, 'I agree to the ', el('a', { href: 'terms.html', text: 'Terms' }), ' and ', el('a', { href: 'privacy.html', text: 'Privacy notice' }), ' of Makerman Services.'), agree) : null,
       msg,
       btn(mode === 'create' ? 'Create my account' : 'Sign in', go, 'primary'),

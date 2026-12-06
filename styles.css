@@ -74,3 +74,5 @@ table.dns td,table.dns th{border:1px solid #9AA1AB;padding:8px;text-align:left;v
 body.viewing main{max-width:none;padding:0}
 .credit{font-size:13px}
 .card .cover{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-bottom:2px solid #D0D4DA}
+
+input:disabled,textarea:disabled{opacity:.5;cursor:not-allowed;background:#E8EAED}
