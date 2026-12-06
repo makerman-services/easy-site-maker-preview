@@ -2,7 +2,7 @@
  * Core 6: Content Creator templates.json sha256 3fa8c28b5c6e.
  * Step hints: Content Creator step-hints.json sha256 f9ad48d24906.
  * Pro 6: Content Creator templates-pro.json sha256 37de4e8f582c (Legal passed 7 Dec 2026 00:59, ruling sha 98c90ce9).
- * Legal O1 applied only to the Home for sale or rent price line; Content source files are unchanged.
+ * Legal O1 applied only to the Home for sale or rent price line; polish 7 Dec 2026 section labels (LABEL_FIX); Content source files are unchanged.
  * Covers are full-image 720px copies (object-fit: contain); Grok watermark kept, originals untouched.
  */
 window.ESM_COLOURS = [
@@ -10,55 +10,73 @@ window.ESM_COLOURS = [
   "id": "ocean",
   "name": "Ocean",
   "bg": "#FFFFFF",
-  "fg": "#111111",
+  "fg": "#0F172A",
   "accent": "#0B4F8A",
   "accentText": "#FFFFFF",
-  "soft": "#DCEBF7"
+  "soft": "#EEF4FA"
  },
  {
   "id": "forest",
   "name": "Forest",
   "bg": "#FFFFFF",
-  "fg": "#111111",
+  "fg": "#102018",
   "accent": "#1E6B34",
   "accentText": "#FFFFFF",
-  "soft": "#DFF0E3"
+  "soft": "#EEF6F0"
  },
  {
   "id": "berry",
   "name": "Berry",
   "bg": "#FFFFFF",
-  "fg": "#111111",
+  "fg": "#1A1016",
   "accent": "#A3124F",
   "accentText": "#FFFFFF",
-  "soft": "#F8DCE7"
+  "soft": "#FBEFF4"
  },
  {
   "id": "sunset",
   "name": "Sunset",
-  "bg": "#FFFBF5",
-  "fg": "#1A1A1A",
-  "accent": "#A83800",
+  "bg": "#FFFFFF",
+  "fg": "#1C1917",
+  "accent": "#B4400E",
   "accentText": "#FFFFFF",
-  "soft": "#FCE4D6"
+  "soft": "#F6F2EE"
  },
  {
   "id": "plum",
   "name": "Plum",
   "bg": "#FFFFFF",
-  "fg": "#111111",
+  "fg": "#17121F",
   "accent": "#5B2A86",
   "accentText": "#FFFFFF",
-  "soft": "#ECE2F5"
+  "soft": "#F3EEF8"
  },
  {
   "id": "night",
   "name": "Night",
-  "bg": "#111827",
-  "fg": "#F9FAFB",
+  "bg": "#0F172A",
+  "fg": "#F8FAFC",
   "accent": "#FACC15",
   "accentText": "#111827",
-  "soft": "#1F2937"
+  "soft": "#1E293B"
+ },
+ {
+  "id": "teal",
+  "name": "Teal",
+  "bg": "#FFFFFF",
+  "fg": "#0B1F1F",
+  "accent": "#0F6E6E",
+  "accentText": "#FFFFFF",
+  "soft": "#ECF6F5"
+ },
+ {
+  "id": "slate",
+  "name": "Slate",
+  "bg": "#FFFFFF",
+  "fg": "#0F172A",
+  "accent": "#2B3A55",
+  "accentText": "#FFFFFF",
+  "soft": "#EFF2F6"
  }
 ];
 window.ESM_HINTS = {
@@ -198,11 +216,11 @@ window.ESM_TEMPLATES = [
    "intro": "A mobile hairdresser who comes to you, for cuts, colour and tidy-ups. These words are only a sample, ready to change.",
    "buttonLabel": "Ask to book",
    "footnote": "Sample page only. Doorstep Chair is a fictional business for this template.",
-   "s1t": "What's on offer",
+   "s1t": "Services",
    "s1d": "Cuts, colour and tidy-ups at your home or office. Sample prices show as From $XX.",
    "s2t": "Where we visit",
    "s2d": "A set area in greater Sydney. This area is only a sample, so put your own suburbs here.",
-   "s3t": "Times this week",
+   "s3t": "Booking times",
    "s3d": "Open slots show on the calendar. Pick one that suits, then send a message to confirm.",
    "s4t": "What to have ready",
    "s4d": "A chair, good light, and a power point nearby."
@@ -318,13 +336,13 @@ window.ESM_TEMPLATES = [
    "intro": "A neighbourhood bakery for bread, rolls and a few sweet things when the trays are out. These words are only a sample for a small business site.",
    "buttonLabel": "See this week's hours",
    "footnote": "Sample site only. Oven Door Bakery is a fictional business for this template.",
-   "s1t": "What's in the cases",
+   "s1t": "Services",
    "s1d": "Sourdough, rolls, and a few trays of sweet things. Swap these lines for what you actually sell.",
    "s2t": "Hours",
    "s2d": "Wednesday to Sunday, mornings. Public holiday hours can go here if they change.",
    "s3t": "Find us",
    "s3d": "A shopfront on Wattle Row, Sydney. This address is only a sample.",
-   "s4t": "Allergies and notes",
+   "s4t": "Good to know",
    "s4d": "Ingredient lists are at the counter. Please ask if you need to know more."
   }
  },
@@ -554,13 +572,13 @@ window.ESM_TEMPLATES = [
    "intro": "Plain Post Carpentry is a sample trade page. These words are only an example. Add your own work and details, and put Your licence number in the space below if it applies.",
    "buttonLabel": "Ask for a quote",
    "footnote": "Sample page only. Plain Post Carpentry is a fictional business for this example.",
-   "s1t": "What's on offer",
+   "s1t": "Services",
    "s1d": "Decks, gates, shelves and small repairs. Swap these for the jobs you actually take.",
-   "s2t": "Where you work",
+   "s2t": "Service area",
    "s2d": "A sample area in greater Sydney. Put your own suburbs here.",
    "s3t": "How a quote works",
    "s3d": "Send a short message with the job and a photo if you have one. Sample prices show as From $XX.",
-   "s4t": "Your details",
+   "s4t": "What to send us",
    "s4d": "Add your own notes here, such as Your licence number. Leave this blank if it does not apply."
   }
  },
@@ -610,11 +628,11 @@ window.ESM_TEMPLATES = [
    "intro": "Willow Basin Salon is a sample salon page. These words are only an example, ready for you to change.",
    "buttonLabel": "Ask to book",
    "footnote": "Sample salon only. Willow Basin Salon is a fictional business for this example.",
-   "s1t": "What's on offer",
+   "s1t": "Services",
    "s1d": "Cuts, colour and tidy-ups. Add your own services here. Sample prices show as From $XX.",
    "s2t": "Hours",
    "s2d": "Tuesday to Saturday. Put your own days and times here.",
-   "s3t": "Times this week",
+   "s3t": "Booking times",
    "s3d": "Open slots show on the calendar. Pick one that suits, then send a message to confirm.",
    "s4t": "Find us",
    "s4d": "A sample salon on Basin Lane, Sydney. This address is only a sample."
@@ -668,7 +686,7 @@ window.ESM_TEMPLATES = [
    "intro": "Group classes at the hall, and a Saturday session at the park. These words are only an example, so swap in your own class names and times.",
    "buttonLabel": "Ask about a class",
    "footnote": "Sample page only. North Hall Classes is a fictional studio for this example.",
-   "s1t": "What's on",
+   "s1t": "Classes",
    "s1d": "Tuesday evening class and Saturday morning at the park. Change these to your own classes.",
    "s2t": "Where",
    "s2d": "A sample hall on North Lane, Sydney, and a nearby park. These places are only a sample.",

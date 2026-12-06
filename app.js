@@ -6,9 +6,13 @@
   var KEY = 'esm-v1', ACCT = 'esm-account-v1';
   var app = document.getElementById('app'), sheetRoot = document.getElementById('sheet-root'), savedEl = document.getElementById('saved');
   var ST = window.ESM_STARTER, PH = window.ESM_PHOTOS, MAN = ST ? ST.clean(null) : null;
-  var manifestReady = ST ? ST.load().then(function (m) { MAN = m; }) : Promise.resolve();
+  var TIDY = window.ESM_TIDY, IC = window.ESM_ICONS, BT = { cta: {}, types: [] };
+  var manifestReady = Promise.all([
+    ST ? ST.load().then(function (m) { MAN = m; }) : null,
+    fetch('business-types.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && Array.isArray(j.types)) BT = j; }, function () {})
+  ]);
   var state = null, undoS = [], redoS = [], aux = null, account = loadJSON(ACCT) || {};
-  var IDENT = 'Makerman Services, ABN [ABN once Mal confirms it]';
+  var IDENT = 'Makerman Services, ABN 22 791 780 670';
 
   /* ---------- helpers ---------- */
   function el(tag, attrs) {
@@ -35,8 +39,34 @@
   function loadJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function tplById(id) { for (var i = 0; i < TPL.length; i++) if (TPL[i].id === id) return TPL[i]; return null; }
   function palById(id) { for (var i = 0; i < PAL.length; i++) if (PAL[i].id === id) return PAL[i]; return PAL[0]; }
+  /* ---------- business types (business-types.json) ---------- */
+  function typeById(id) { for (var i = 0; i < BT.types.length; i++) if (BT.types[i].id === id) return BT.types[i]; return null; }
+  /* The type for a page: a listed type, or 'Other' with the customer's own words as its name. */
+  function typeOf(st) {
+    if (!st || !st.bt) return null;
+    var ty = typeById(st.bt); if (!ty) return null;
+    if (ty.id === 'other') { ty = JSON.parse(JSON.stringify(ty)); ty.label = TIDY.tidyLine(st.btl || '') || 'My business'; ty.tagline = ''; }
+    return ty;
+  }
+  var EXTRA_KEYS = ['services', 'area', 'licence', 'licensed', 'years', 'hours', 'L_services', 'L_about', 'L_area', 'L_hours', 'L_reviews'];
+  /* Starting words for a key: the business type's (picker pages) or the template's sample words. */
+  function defaultFor(st, k) {
+    var ty = typeOf(st), t = tplById(st.t);
+    if (ty) {
+      if (k === 'about') return ty.tagline || '';
+      if (k === 'buttonLabel') return (BT.cta && BT.cta[ty.cta]) || 'Call now';
+      if (k.slice(0, 2) === 'L_') return (ty.labels && ty.labels[k.slice(2)]) || '';
+      return '';
+    }
+    if (k === 'L_services') return 'Services';
+    if (k === 'L_about') return 'About us';
+    if (k === 'L_area') return 'Service area';
+    if (k === 'L_hours') return 'Opening hours';
+    if (k === 'L_reviews') return 'What customers say';
+    return (t && t.defaults[k]) || '';
+  }
   function rid() { var a = new Uint8Array(6); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
-  function val(k) { var t = tplById(state.t); var v = state.f[k]; return (v != null && v !== '') ? v : (t.defaults[k] || ''); }
+  function val(k) { var v = state.f[k]; return (v != null && v !== '') ? v : defaultFor(state, k); }
   function hint(stepId, extra) {
     var h = HINTS[stepId] || {};
     return el('div', { class: 'hint', role: 'note' }, el('b', { 'aria-hidden': 'true', text: '?' }),
@@ -117,11 +147,39 @@
   function undo() { if (!undoS.length) return; redoS.push(snapshot()); state = JSON.parse(undoS.pop()); save(); render(); }
   function redo() { if (!redoS.length) return; undoS.push(snapshot()); state = JSON.parse(redoS.pop()); save(); render(); }
 
-  function newState(tid, pre, trade) {
+  function newState(tid, pre, trade, bt) {
     var t = tplById(tid);
     state = { v: 1, id: rid(), t: tid, c: t.colour, f: {}, b: { type: t.button, value: '' }, p: [], tr: trade || '', pay: { url: '' }, s: 'q0', agreed: false };
+    if (bt) {
+      var ty = typeById(bt.id);
+      state.bt = bt.id; if (bt.id === 'other') state.btl = bt.label || '';
+      state.c = (ty && ty.palette) || t.colour; state.b.type = 'call';
+      state.rv = []; state.rvOn = !(ty && ty.reviewsOff);
+    }
     if (pre) { for (var k in pre) state.f[k] = pre[k]; }
     undoS = []; redoS = []; save();
+  }
+  /* Start a page from the business-type picker (or describe-it when the words name a business type). */
+  function startType(ty, otherLabel, desc) {
+    var pre = {};
+    if (desc) {
+      pre.intro = desc.length > 600 ? desc.slice(0, 600) : desc;
+      var nm = guessName(desc); if (nm) pre.name = nm;
+      var found = TIDY.extractServices(desc, ty);
+      pre.services = (found.length ? found : (ty.services || [])).join('\n');
+    } else pre.services = (ty.services || []).join('\n');
+    newState('business', pre, '', { id: ty.id, label: otherLabel });
+    render();
+  }
+  function matchType(text) {
+    var words = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9é\s-]/g, ' ').replace(/\s+/g, ' ') + ' ';
+    var best = null, bestScore = 0;
+    BT.types.forEach(function (ty) {
+      var score = 0;
+      (ty.keywords || []).forEach(function (kw) { if (words.indexOf(' ' + kw + ' ') >= 0 || words.indexOf(' ' + kw + 's ') >= 0) score += kw.indexOf(' ') > 0 ? 2 : 1; });
+      if (score > bestScore) { bestScore = score; best = ty; }
+    });
+    return best;
   }
 
   /* ---------- "describe it" matching (keywords only, no AI) ---------- */
@@ -142,6 +200,33 @@
   }
 
   /* ---------- start ---------- */
+  function icon(name, cls) { var sp = el('span', { class: 'icw' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }); sp.innerHTML = IC ? IC.svg(name) : ''; return sp; }
+  /* Business-type picker: search box, a chip per type, and 'Other' where the customer types their own. */
+  function typePicker(onPick, current) {
+    var wrap = el('div', { class: 'btpick' });
+    var search = el('input', { type: 'search', id: 'bt-search', placeholder: 'Search, e.g. plumber, dentist, cafe', autocomplete: 'off', 'aria-label': 'Search business types' });
+    var list = el('div', { class: 'bt-list', role: 'list' });
+    var otherBox = el('div', { class: 'bt-other', hidden: true });
+    var otherIn = el('input', { type: 'text', id: 'bt-other', placeholder: 'For example: dog groomer', autocomplete: 'off', 'aria-label': 'Your type of business' });
+    add(otherBox, [el('label', { class: 'lbl', for: 'bt-other', text: 'What kind of business is it?' }), otherIn,
+      btn('Use this', function () { var v = otherIn.value.trim(); if (!v) { otherIn.focus(); return; } onPick(typeById('other'), v); }, 'primary', { id: 'bt-other-go' })]);
+    function draw() {
+      var q = search.value.trim().toLowerCase(); list.innerHTML = '';
+      var shown = BT.types.filter(function (ty) {
+        if (ty.id === 'other') return false;
+        if (!q) return true;
+        return (ty.label + ' ' + (ty.search || []).join(' ')).toLowerCase().indexOf(q) >= 0;
+      });
+      shown.forEach(function (ty) {
+        add(list, el('button', { type: 'button', class: 'bt-chip', role: 'listitem', 'data-bt': ty.id, 'aria-pressed': String(current === ty.id), onclick: function () { onPick(ty); } }, icon(ty.icon), el('span', { text: ty.label })));
+      });
+      if (q && !shown.length) add(list, el('p', { class: 'note bt-none', text: 'No match. Tap Other and type your own.' }));
+      add(list, el('button', { type: 'button', class: 'bt-chip bt-chip-other', 'data-bt': 'other', onclick: function () { otherBox.hidden = false; if (q && !otherIn.value) otherIn.value = search.value.trim(); otherIn.focus(); } }, icon('chat'), el('span', { text: 'Other' })));
+    }
+    search.addEventListener('input', draw); draw();
+    add(wrap, [el('div', { class: 'search-wrap' }, icon('search', 'search-ic'), search), list, otherBox]);
+    return wrap;
+  }
   function startScreen() {
     var saved = loadJSON(KEY);
     var cards = TPL.map(function (t) {
@@ -156,21 +241,31 @@
     });
     var ta = el('textarea', { id: 'describe', placeholder: 'For example: I bake cakes at home and want people to order them', 'aria-label': 'Describe your page in your own words' });
     screen(
-      el('h1', { text: 'Make your own page' }),
-      hint('pick-a-template'),
+      el('div', { class: 'intro-card' },
+        el('h1', { text: 'Make your own page' }),
+        el('p', { class: 'lead', text: 'Pick your type of business, answer 5 quick questions, then share your link.' })),
       saved && saved.t && tplById(saved.t) ? btn('Carry on with my page', function () { state = saved; undoS = []; redoS = []; if (!state.s || state.s === 'start') state.s = 'edit'; render(); }, 'primary') : null,
-      el('h2', { text: 'Pick a starting point' }),
-      el('p', { class: 'note', text: 'Sample words for now. All words are drafts.' }),
-      el('div', { class: 'grid' }, cards),
-      el('h2', { text: 'Or describe it in your own words' }),
-      ta,
-      btn('Make my page from this', function () {
-        var txt = ta.value.trim(); if (!txt) { ta.focus(); return; }
-        var t = matchTemplate(txt), nm = guessName(txt), trade = ST ? ST.tradeFor(txt, MAN) : '';
-        var pre = { about: txt.length > 140 ? txt.slice(0, 137) + '…' : txt };
-        if (nm) pre.name = nm;
-        newState(t.id, pre, trade); render();
-      }, 'primary'),
+      el('section', { class: 'panel' },
+        el('h2', { text: 'What kind of business is it?' }),
+        el('p', { class: 'note', text: 'We set up the right sections, a starter picture and colours. You can change all of it.' }),
+        typePicker(function (ty, other) { startType(ty, other); })),
+      el('section', { class: 'panel' },
+        el('h2', { text: 'Or pick a starting point' }),
+        hint('pick-a-template'),
+        el('p', { class: 'note', text: 'Sample words for now. All words are drafts.' }),
+        el('div', { class: 'grid' }, cards)),
+      el('section', { class: 'panel' },
+        el('h2', { text: 'Or describe it in your own words' }),
+        ta,
+        btn('Make my page from this', function () {
+          var txt = ta.value.trim(); if (!txt) { ta.focus(); return; }
+          var ty = matchType(txt);
+          if (ty) { startType(ty, '', txt); return; }
+          var t = matchTemplate(txt), nm = guessName(txt), trade = ST ? ST.tradeFor(txt, MAN) : '';
+          var pre = { about: txt.length > 140 ? txt.slice(0, 137) + '…' : txt };
+          if (nm) pre.name = nm;
+          newState(t.id, pre, trade); render();
+        }, 'primary')),
       moreLinks()
     );
   }
@@ -195,8 +290,17 @@
   }
   function questionScreen(i) {
     var t = tplById(state.t);
+    var ty = typeOf(state);
+    if (ty && i === 1) {
+      var sv = el('textarea', { id: 'q-in', placeholder: (ty.services && ty.services.length ? ty.services.slice(0, 3).join(', ') : 'For example: repairs, installs, call-outs'), 'aria-label': 'Your services' });
+      sv.value = state.f.services || '';
+      var keepS = function () { state.f.services = sv.value.trim(); };
+      sv.addEventListener('input', function () { keepS(); save(); });
+      screen(qHeader(i, 'What do you offer?'), sv, el('p', { class: 'note', text: 'One per line, or separate them with commas. We tidy them into a neat list on your page.' }), qNav(i, keepS));
+      return;
+    }
     if (i === 0 || i === 1) {
-      var key = i === 0 ? 'name' : 'about', q = t.q[i];
+      var key = i === 0 ? 'name' : 'about', q = ty ? { question: 'What is your business called?', placeholder: 'Your business name' } : t.q[i];
       var inp = i === 0 ? el('input', { type: 'text', id: 'q-in', autocomplete: 'organization', placeholder: q.placeholder })
                         : el('textarea', { id: 'q-in', placeholder: q.placeholder });
       inp.value = state.f[key] || '';
@@ -309,7 +413,7 @@
         var inp = el('input', { type: c.type, id: 'contact-value', placeholder: c.ph, inputmode: c.type === 'tel' ? 'tel' : 'email' });
         inp.value = b.value || '';
         inp.addEventListener('input', function () { b.value = inp.value.trim(); onchange(); });
-        var lab = el('input', { type: 'text', id: 'contact-label', placeholder: (state && tplById(state.t).defaults.buttonLabel) || c.def });
+        var lab = el('input', { type: 'text', id: 'contact-label', placeholder: (state && defaultFor(state, 'buttonLabel')) || c.def });
         lab.value = (state && state.f.buttonLabel) || '';
         lab.addEventListener('input', function () { state.f.buttonLabel = lab.value.trim(); onchange(); });
         add(wrap, [el('label', { class: 'lbl', for: 'contact-value', text: c.ask }), inp,
@@ -346,38 +450,99 @@
   }
 
   /* ---------- the made page ---------- */
+  /* Type scale (phone): 34 / 24 / 19 / 17 / 15. Spacing on an 8px grid. One accent + ink per palette. */
   var SITE_CSS = [
-    '.site{background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}',
+    '.site{background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}',
     '.site *{box-sizing:border-box}',
-    '.site .hero{padding:0 0 18px}',
-    '.site .hphoto{display:block;width:100%;height:240px;object-fit:cover;background:var(--soft)}',
-    '.site .hblock{height:140px;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--fg);font-weight:700}',
-    '.site .in{padding:0 18px}',
-    '.site h1{font-size:30px;line-height:1.15;margin:16px 0 6px;color:var(--accent)}',
-    '.site .about{font-size:20px;font-weight:700;margin:4px 0 8px}',
-    '.site h2{font-size:22px;margin:22px 0 8px;color:var(--accent)}',
-    '.site .cbtn,.site .pbtn{display:flex;align-items:center;justify-content:center;min-height:56px;margin:14px 0 4px;border-radius:14px;background:var(--accent);color:var(--accentText);font-weight:800;font-size:19px;text-decoration:none;padding:12px 16px;text-align:center;border:0;width:100%;font-family:inherit}',
-    '.site .pbtn{background:var(--fg);color:var(--bg)}',
-    '.site .cbtn.off{opacity:.6}',
-    '.site .sec{background:var(--soft);border-radius:14px;padding:12px 14px;margin:10px 0}',
-    '.site .sec h3{margin:0 0 4px;font-size:19px}',
+    '.site .hero{position:relative;min-height:440px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--accent);color:#fff;overflow:hidden}',
+    '.site .hero>.slot{position:absolute;inset:0}',
+    '.site .hero>.slot>.photo-ctl{position:absolute;left:0;right:0;top:0;z-index:3;background:rgba(244,246,248,.94);border-top:0;border-bottom:1px solid #C9CED6}',
+    '.site .hphoto{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 100%;background:var(--soft)}',
+    '.site .hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top right,rgba(8,12,20,.86) 0%,rgba(8,12,20,.62) 40%,rgba(8,12,20,.18) 80%,rgba(8,12,20,.05) 100%)}',
+    '.site .hero-in{position:relative;z-index:2;padding:28px 22px 26px;pointer-events:none}',
+    '.site .hero-in>*{pointer-events:auto}',
+    '.site.editing .hero{min-height:500px}',
+    /* wide layout: whole 16:9 picture (subject on the left stays in view, watermark corner kept), words on a dark band below */
+    '.site .hero.hero-wide{min-height:0;display:block;background:#0B1220}',
+    '.site .hero.hero-wide>.slot{position:relative;inset:auto}',
+    '.site .hero.hero-wide .hphoto{height:auto;aspect-ratio:16/9}',
+    '.site .hero.hero-wide>.slot>.photo-ctl{position:static}',
+    '.site .hero.hero-wide .hero-shade{display:none}',
+    '.site .hero.hero-wide .hero-in{padding:22px 22px 26px}',
+    '.site.editing .hero.hero-wide .hero-in{padding-bottom:26px}',
+    '.site .hero .sec{color:var(--fg)}',
+    '.site.editing .hero{padding-top:110px}',
+    '.site.editing .hero.hero-wide{padding-top:0}',
+    '.site .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 10px;margin:0 0 12px}',
+    '.site .eyebrow svg{width:16px;height:16px}',
+    '.site h1{font-size:34px;line-height:1.12;letter-spacing:-.01em;margin:0 0 8px;color:#fff;font-weight:800}',
+    '.site .about{font-size:19px;line-height:1.4;font-weight:500;margin:0 0 4px;color:rgba(255,255,255,.92)}',
+    '.site .hblock{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:40px;color:#fff;font-weight:700}',
+    '.site .in{padding:8px 20px 8px}',
+    '.site h2{font-size:24px;line-height:1.2;margin:36px 0 14px;color:var(--fg);font-weight:800;letter-spacing:-.01em}',
+    '.site h2::after{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--accent);margin-top:10px}',
+    '.site .lede{font-size:17px;margin:0}',
+    '.site .cbtn,.site .pbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin:18px 0 0;border-radius:14px;background:var(--accent);color:var(--accentText);font-weight:800;font-size:18px;text-decoration:none;padding:12px 18px;text-align:center;border:0;width:100%;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.22)}',
+    '.site .cbtn svg,.site .callnow svg{width:22px;height:22px}',
+    '.site .pbtn{background:#fff;color:#111}',
+    '.site .cbtn.off{opacity:.75}',
+    '.site .trust{list-style:none;margin:0;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px;background:var(--soft);border-bottom:1px solid rgba(0,0,0,.06)}',
+    '.site .trust li{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700;background:var(--bg);color:var(--fg);border-radius:999px;padding:6px 12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}',
+    '.site .trust svg{width:18px;height:18px;color:var(--accent)}',
+    '.site .svc{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
+    '.site .svc>div{display:flex;flex-direction:column;gap:10px;background:var(--bg);border:1px solid rgba(127,127,127,.18);border-radius:16px;padding:16px 14px;box-shadow:0 2px 10px rgba(15,23,42,.06);font-weight:700;font-size:16px;line-height:1.3}',
+    '.site .svc .icw{display:inline-flex;width:44px;height:44px;border-radius:12px;align-items:center;justify-content:center;background:var(--soft);color:var(--accent)}',
+    '.site .svc svg{width:24px;height:24px}',
+    '.site .sec{background:var(--soft);border-radius:16px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 3px rgba(15,23,42,.05)}',
+    '.site .sec h3{margin:0 0 6px;font-size:19px;line-height:1.3;color:var(--fg)}',
     '.site .sec p{margin:0}',
-    '.site .gal{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 18px}',
-    '.site .gal img,.site .gal .ph{width:100%;height:150px;object-fit:cover;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--fg)}',
-    '.site .simg{width:100%;height:170px;overflow:hidden;border-radius:14px;margin:10px 0;background:var(--soft)}',
+    '.site .info{display:flex;gap:14px;align-items:flex-start;background:var(--soft);border-radius:16px;padding:16px 18px;margin:12px 0}',
+    '.site .info .icw{flex:none;display:inline-flex;width:40px;height:40px;border-radius:12px;align-items:center;justify-content:center;background:var(--bg);color:var(--accent)}',
+    '.site .info svg{width:22px;height:22px}',
+    '.site .info ul{margin:0;padding:0;list-style:none}',
+    '.site .info li{padding:2px 0}',
+    '.site .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;padding:0;list-style:none}',
+    '.site .chips li{background:var(--bg);border-radius:999px;padding:4px 12px;font-size:15px;font-weight:600}',
+    '.site .rev{position:relative;background:var(--bg);border:1px solid rgba(127,127,127,.18);border-radius:16px;padding:18px 18px 16px 18px;margin:12px 0;box-shadow:0 2px 10px rgba(15,23,42,.06)}',
+    '.site .rev svg{width:26px;height:26px;color:var(--accent)}',
+    '.site .rev p{margin:6px 0 8px;font-size:17px}',
+    '.site .rev .who{font-size:15px;font-weight:700;opacity:.8}',
+    '.site .addcard{display:flex;flex-direction:column;gap:4px;border:2px dashed rgba(127,127,127,.6);border-radius:16px;padding:16px 18px;margin:12px 0;color:var(--fg)}',
+    '.site .addcard b{font-size:17px}',
+    '.site .addcard span{font-size:15px;opacity:.85}',
+    '.site .sample{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#FFF1B8;color:#5C4600;border-radius:6px;padding:2px 6px;margin:0 0 6px}',
+    '.site .gal{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 20px}',
+    '.site .gal img,.site .gal .ph{width:100%;height:160px;object-fit:cover;border-radius:14px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--fg)}',
+    '.site .simg{width:100%;height:190px;overflow:hidden;border-radius:16px;margin:16px 0;background:var(--soft);box-shadow:0 2px 10px rgba(15,23,42,.08)}',
     '.site .simg img{display:block;width:100%;height:100%;object-fit:cover}',
-    '.site .hphoto.real{height:auto;aspect-ratio:16/9}',
     '.site .simg.real{height:auto;aspect-ratio:4/3}',
-    '.site .fn{font-size:14px;opacity:.9;padding:16px 18px 20px}',
+    '.site .sfoot{margin-top:40px;padding:28px 20px 32px;background:var(--fg);color:var(--bg);font-size:15px}',
+    '.site .sfoot .fname{font-size:19px;font-weight:800;margin:0 0 6px}',
+    '.site .sfoot p{margin:4px 0;opacity:.9}',
+    '.site .sfoot a{color:inherit}',
+    '.site .fn{font-size:14px;opacity:.75;margin-top:12px}',
+    '.site .warnline{font-size:14px;font-weight:700;color:#8A1C1C;background:#FDECEC;border-radius:10px;padding:8px 10px;margin:8px 0}',
     '.site .testtag{display:inline-block;background:#A61B1B;color:#fff;font-weight:800;font-size:13px;border-radius:6px;padding:2px 6px;margin-left:6px}'
   ].join('\n');
   document.head.appendChild(el('style', { text: SITE_CSS }));
+  /* Fields the visitor may see even when the customer left them as they were: labels, the button words, the type's plain tagline.
+   * Everything else that is still sample or placeholder words shows in the editor only, never on a published page. */
+  var PUBLIC_DEFAULTS = { buttonLabel: 1, L_services: 1, L_about: 1, L_area: 1, L_hours: 1, L_reviews: 1, s1t: 1, s2t: 1, s3t: 1, s4t: 1 };
 
   function renderSite(st, opt) {
     opt = opt || {};
-    var t = tplById(st.t), p = palById(st.c), edit = !!opt.edit, photos = opt.photos !== false ? (st.p || []) : [];
-    var V = function (k) { var v = st.f[k]; return (v != null && v !== '') ? v : (t.defaults[k] || ''); };
-    var site = el('div', { class: 'site', style: '--bg:' + p.bg + ';--fg:' + p.fg + ';--accent:' + p.accent + ';--accentText:' + p.accentText + ';--soft:' + p.soft });
+    var t = tplById(st.t), ty = typeOf(st), p = palById(st.c), edit = !!opt.edit, photos = opt.photos !== false ? (st.p || []) : [];
+    var raw = function (k) { var v = st.f[k]; return (v != null && v !== '') ? String(v) : ''; };
+    var isSample = function (k) { return !raw(k) && !PUBLIC_DEFAULTS[k] && !(ty && k === 'about'); };
+    /* What shows for a key: the customer's words (tidied), else the starting words (editor), else nothing (published). */
+    var V = function (k) {
+      var v = raw(k);
+      if (!v) { if (!edit && k === 'name' && ty) return ty.label; if (!edit && isSample(k)) return ''; v = defaultFor(st, k); }
+      if (k === 'name') return TIDY.tidyName(v);
+      if (k === 'about' || k.slice(0, 2) === 'L_' || /^s\dt$/.test(k) || k === 'buttonLabel' || k === 'payLabel') return TIDY.tidyLine(v);
+      return TIDY.tidyText(v);
+    };
+    var site = el('div', { class: 'site' + (edit ? ' editing' : ''), style: '--bg:' + p.bg + ';--fg:' + p.fg + ';--accent:' + p.accent + ';--accentText:' + p.accentText + ';--soft:' + p.soft });
     function tap(node, what, label) {
       if (!edit) return node;
       node.classList.add('tap'); node.setAttribute('role', 'button'); node.setAttribute('tabindex', '0');
@@ -386,14 +551,19 @@
       node.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opt.onTap(what); } });
       return node;
     }
-    function text(tag, k, cls, label) { return tap(el(tag, { class: cls, text: V(k) }), 'f:' + k, label); }
+    function text(tag, k, cls, label) {
+      var v = V(k); if (!v && !edit) return null;
+      var n = el(tag, { class: cls, text: v || ('[' + label + ']') });
+      return tap(n, 'f:' + k, label);
+    }
+    function sampleTag(k) { return edit && isSample(k) && defaultFor(st, k) ? el('span', { class: 'sample', text: 'Sample words: tap to change' }) : null; }
     /* One picture slot: your own photo, else the starter picture (hero/section), else a tap-to-add box in the editor. */
     function starterImg(kind, cls) {
-      var e = ST && ST.pick(MAN, t, st.tr, kind);
+      var e = ty ? ST && ST.pickType(MAN, ty, kind) : ST && ST.pick(MAN, t, st.tr, kind);
       if (!e) return null;
-      var img = el('img', { class: (cls ? cls + ' ' : '') + (e.interim ? 'starter' : 'starter real'), src: e.src, alt: 'Sample picture', 'data-starter': kind, 'data-interim': e.interim ? '1' : '0' });
-      if (e.pos) img.style.objectPosition = e.pos;
-      if (e.zoom) { img.style.transform = 'scale(' + e.zoom + ')'; img.style.transformOrigin = e.pos || '50% 50%'; }
+      var img = el('img', { class: (cls ? cls + ' ' : '') + (e.interim ? 'starter' : 'starter real'), src: e.src, alt: '', 'data-starter': kind, 'data-interim': e.interim ? '1' : '0' });
+      if (e.pos && kind !== 'hero') img.style.objectPosition = e.pos;
+      if (e.zoom && kind !== 'hero') { img.style.transform = 'scale(' + e.zoom + ')'; img.style.transformOrigin = e.pos || '50% 50%'; }
       return img;
     }
     function ctl(i) { return edit ? photoControl(i) : null; }
@@ -411,15 +581,15 @@
       var node;
       if (photos[1]) node = el('img', { src: photos[1], alt: 'Your photo' });
       else { node = starterImg('section', ''); }
-      if (!node) return photo(1, '', 'photo 2');
+      if (!node) return ty ? (edit ? photo(1, '', 'photo 2') : null) : photo(1, '', 'photo 2');
       return el('div', { class: 'slot' }, tap(el('div', { class: 'simg' + (node.getAttribute('data-interim') === '0' ? ' real' : '') }, node), 'photo:1', 'section photo'), ctl(1));
     }
     function contact() {
       var href = contactHref(st.b);
       if (st.b.type === 'none') return edit ? tap(el('div', { class: 'cbtn off', text: 'No contact button (tap to add one)' }), 'button', 'contact button') : null;
       if (!href && !edit) return null;
-      var a = el('a', { class: 'cbtn' + (href ? '' : ' off'), href: href || null, text: V('buttonLabel') || CT[st.b.type].def });
-      if (!href) a.textContent = V('buttonLabel') + ' (tap to add your ' + (st.b.type === 'email' ? 'email' : 'number') + ')';
+      var a = el('a', { class: 'cbtn' + (href ? '' : ' off'), href: href || null }, st.b.type === 'call' ? icon('phone') : null, el('span', { text: V('buttonLabel') || CT[st.b.type].def }));
+      if (!href) a.lastChild.textContent = V('buttonLabel') + ' (tap to add your ' + (st.b.type === 'email' ? 'email' : 'number') + ')';
       return tap(a, 'button', 'contact button');
     }
     function pay() {
@@ -429,18 +599,87 @@
       if (!edit) return null;
       return tap(el('div', { class: 'pbtn' }, 'Pay button: tap to add your link', el('span', { class: 'testtag', text: 'TEST' })), 'pay', 'Pay button');
     }
+    function heading(k, label) { var h = text('h2', k, '', label); return h; }
+    /* Trust strip: only what the customer filled in or ticked. Never a default claim. */
+    function trust() {
+      var items = [], lic = raw('licence'), area = raw('area'), yrs = TIDY.tidyYears(raw('years'));
+      if (lic) items.push(['shield', 'Licence no. ' + TIDY.clean(lic).slice(0, 40)]);
+      else if (raw('licensed') === '1') items.push(['shield', 'Licensed']);
+      var firstArea = area ? TIDY.splitList(area)[0] : '';
+      if (firstArea) items.push(['pin', 'Local to ' + firstArea]);
+      if (yrs) items.push(['calendar', yrs + (yrs === '1' ? ' year' : ' years') + ' in business']);
+      if (!items.length) return edit && ty ? tap(el('div', { class: 'in' }, el('div', { class: 'addcard' }, el('b', { text: 'Add your details (optional)' }), el('span', { text: 'Licence number, area you cover, years in business, opening hours. Only what’s true for you shows on your page.' }))), 'details', 'your details') : null;
+      var ul = el('ul', { class: 'trust' }, items.map(function (x) { return el('li', {}, icon(x[0]), el('span', { text: x[1] })); }));
+      return tap(ul, 'details', 'your details');
+    }
+    function services() {
+      var list = TIDY.splitList(raw('services'), { maxWords: 8 }).slice(0, 12);
+      if (!list.length) return edit && ty ? el('div', {}, heading('L_services', 'services heading'), tap(el('div', { class: 'addcard' }, el('b', { text: 'Add your services' }), el('span', { text: 'Tap to list what you offer.' })), 'services', 'services')) : null;
+      var fb = ty ? ty.icon : 'check';
+      var grid = el('div', { class: 'svc' }, list.map(function (x) { return el('div', {}, icon(IC ? IC.forService(x, fb) : 'check'), el('span', { text: x })); }));
+      return el('div', {}, heading('L_services', 'services heading'), tap(grid, 'services', 'services'));
+    }
+    function reviews() {
+      var rv = (Array.isArray(st.rv) ? st.rv : []).filter(function (r) { return r && typeof r.t === 'string' && r.t.trim(); });
+      if (!st.rvOn) {
+        if (!edit || !ty) return null;
+        return tap(el('div', { class: 'addcard', 'data-reviews': 'off' }, el('b', { text: 'Reviews are off' }), el('span', { text: ty.regulated ? 'Many professional bodies don’t allow testimonials. Check your professional body’s advertising rules before you turn them on.' : 'Tap to turn reviews on.' })), 'reviews', 'reviews');
+      }
+      if (!rv.length) {
+        if (!edit) return null;
+        return el('div', {}, heading('L_reviews', 'reviews heading'),
+          tap(el('div', { class: 'addcard', id: 'reviews-empty' }, el('b', { text: 'Add real customer reviews here' }), el('span', { text: 'Only add real reviews from real customers. This box doesn’t show on your page until you add one.' })), 'reviews', 'reviews'));
+      }
+      return el('div', {}, heading('L_reviews', 'reviews heading'),
+        tap(el('div', { class: 'revs' }, rv.slice(0, 6).map(function (r) {
+          return el('figure', { class: 'rev', style: 'margin:12px 0' }, icon('quote'), el('p', { text: TIDY.tidyText(r.t).slice(0, 600) }), r.n && r.n.trim() ? el('figcaption', { class: 'who', text: '— ' + TIDY.tidyName(r.n).slice(0, 60) }) : null);
+        })), 'reviews', 'reviews'));
+    }
+    function infoCard(ic, k, labelKey, body, what) {
+      return el('div', {}, heading(labelKey, 'heading'), tap(el('div', { class: 'info' }, icon(ic), body), what || 'details', 'your details'));
+    }
+    function hours() {
+      var h = raw('hours'); if (!h) return null;
+      var lines = TIDY.clean(h).split(/\n|;/).map(function (x) { return TIDY.tidyLine(x); }).filter(Boolean);
+      return infoCard('clock', 'hours', 'L_hours', el('ul', {}, lines.map(function (x) { return el('li', { text: x }); })));
+    }
+    function area() {
+      var a = raw('area'); if (!a) return null;
+      var parts = TIDY.splitList(a);
+      return infoCard('pin', 'area', 'L_area', el('ul', { class: 'chips' }, parts.map(function (x) { return el('li', { text: x }); })));
+    }
+    function claimWarn() {
+      if (!edit || !ty || !ty.regulated) return null;
+      var all = ['name', 'about', 'intro', 'services', 's1d', 's2d', 's3d', 's4d'].map(raw).join(' ') + ' ' + (st.rv || []).map(function (r) { return r && r.t; }).join(' ');
+      var hits = TIDY.claimWarnings(all);
+      return hits.length ? el('p', { class: 'warnline', role: 'alert', id: 'claim-warning', text: 'Check these words before you publish: ' + hits.join(', ') + '. Your professional body may not allow claims about results.' }) : null;
+    }
     var blocks = {
       hero: function () {
-        return el('div', { class: 'hero' }, heroPhoto(),
-          el('div', { class: 'in' }, text('h1', 'name', '', 'name'), text('p', 'about', 'about', 'short line'), text('p', 'intro', '', 'opening words'), contact(), pay()));
+        return el('div', { class: 'hero' + (ty && ty.heroLayout === 'wide' && !photos[0] ? ' hero-wide' : '') }, heroPhoto(), el('div', { class: 'hero-shade' }),
+          el('div', { class: 'hero-in' },
+            ty ? el('div', { class: 'eyebrow' }, icon(ty.icon), el('span', { text: ty.label })) : null,
+            text('h1', 'name', '', 'Your business name'), text('p', 'about', 'about', 'short line'), contact()));
       },
       sections: function () {
         var d = el('div', { class: 'in' });
+        add(d, [pay(), claimWarn()]);
+        if (ty) {
+          var intro = V('intro');
+          if (intro || edit) add(d, [heading('L_about', 'about heading'), text('p', 'intro', 'lede', 'A few words about your business')]);
+          add(d, services());
+        } else {
+          add(d, text('p', 'intro', 'lede', 'opening words'));
+          if (raw('services')) add(d, services());
+        }
         add(d, sectionPhoto());
         for (var i = 1; i <= 4; i++) {
-          if (!V('s' + i + 't') && !V('s' + i + 'd')) continue;
-          add(d, el('div', { class: 'sec' }, text('h3', 's' + i + 't', '', 'heading ' + i), text('p', 's' + i + 'd', '', 'words ' + i)));
+          var dk = 's' + i + 'd', tk = 's' + i + 't';
+          if (ty && !raw(dk) && !raw(tk)) continue;
+          if (!V(tk) && !V(dk)) continue;
+          add(d, el('div', { class: 'sec' }, sampleTag(dk), text('h3', tk, '', 'heading ' + i), text('p', dk, '', 'words ' + i)));
         }
+        add(d, [reviews(), hours(), area()]);
         return d;
       },
       gallery: function () {
@@ -449,21 +688,32 @@
         return any ? g : null;
       }
     };
-    if (edit) add(site, el('button', { type: 'button', class: 'tapchip', style: 'background:' + p.accent + ';color:' + p.accentText + ';border:0', 'data-edit': 'colour', onclick: function () { opt.onTap('colour'); } }, 'Tap here to change colours'));
-    t.blocks.forEach(function (b) { add(site, blocks[b]()); });
-    add(site, el('div', { class: 'fn' }, text('div', 'footnote', '', 'small print')));
+    if (edit) add(site, el('div', { class: 'edit-tools' },
+      el('button', { type: 'button', class: 'tapchip', 'data-edit': 'colour', onclick: function () { opt.onTap('colour'); } }, el('span', { class: 'dot', style: 'background:' + p.accent }), 'Tap here to change colours'),
+      ty ? el('button', { type: 'button', class: 'tapchip', 'data-edit': 'bt', onclick: function () { opt.onTap('bt'); } }, icon(ty.icon), 'Business type: ' + ty.label) : null));
+    var order = t.blocks.slice();
+    order.forEach(function (b) { add(site, blocks[b]()); if (b === 'hero') add(site, trust()); });
+    var foot = el('footer', { class: 'sfoot' });
+    var nm = V('name'); if (nm) add(foot, el('p', { class: 'fname', text: nm }));
+    var ar = raw('area'); if (ar && ty) add(foot, el('p', { text: TIDY.splitList(ar).join(' · ') }));
+    var href = contactHref(st.b);
+    if (href) add(foot, el('p', {}, el('a', { href: href, text: st.b.type === 'email' ? st.b.value : (st.b.type === 'call' ? 'Call ' : 'Text ') + st.b.value })));
+    var fnn = (ty && !raw('footnote')) ? null : text('div', 'footnote', 'fn', 'small print'); if (fnn) add(foot, fnn);
+    add(site, foot);
     return site;
   }
 
   /* ---------- edit ---------- */
   function editScreen() {
+    var ty = typeOf(state);
     var frame = el('div', { class: 'frame' }, renderSite(state, { edit: true, pro: isPro(), onTap: openEditor }));
     screen(
       el('div', { class: 'editbar' },
         el('div', { class: 'row' },
-          btn('↶ Undo', undo, '', { disabled: !undoS.length, 'aria-label': 'Undo' }),
-          btn('↷ Redo', redo, '', { disabled: !redoS.length, 'aria-label': 'Redo' }))),
+          btn('↶ Undo', undo, 'slim', { disabled: !undoS.length, 'aria-label': 'Undo' }),
+          btn('↷ Redo', redo, 'slim', { disabled: !redoS.length, 'aria-label': 'Redo' }))),
       hint('tap-to-edit'),
+      ty && ty.regulated ? el('div', { class: 'hint warn', role: 'note', id: 'regulated-hint' }, el('b', { 'aria-hidden': 'true', text: '!' }), el('div', {}, el('div', { text: ty.hint }), el('div', { class: 'small', text: 'We give you plain starting words with no claims. Keep it that way: no “best”, no guarantees, no promised results.' }))) : null,
       frame,
       el('div', { class: 'bottombar' },
         btn('Get my link', function () { state.s = 'link'; save(); render(); }, 'primary')),
@@ -487,9 +737,65 @@
     var t = tplById(state.t);
     if (what.indexOf('f:') === 0) {
       var k = what.slice(2), ta = el('textarea', { id: 'edit-text', 'aria-label': 'Your words' }); ta.value = val(k);
-      sheet('Change these words', [ta, btn('Use the sample words again', function () { ta.value = t.defaults[k] || ''; })], function () {
-        var v = ta.value.trim(); commit(function () { state.f[k] = (v === (t.defaults[k] || '')) ? '' : v; });
+      var dflt = defaultFor(state, k);
+      sheet('Change these words', [ta, el('p', { class: 'note', text: 'Type it any way you like. We tidy spacing and capitals on your page, and keep your words.' }),
+        dflt ? btn('Use the starting words again', function () { ta.value = dflt; }) : null], function () {
+        var v = ta.value.trim(); commit(function () { state.f[k] = (v === dflt) ? '' : v; });
       });
+    } else if (what === 'services') {
+      var ty = typeOf(state);
+      var sta = el('textarea', { id: 'edit-services', 'aria-label': 'Your services', placeholder: 'One per line, or separate with commas' }); sta.value = state.f.services || '';
+      var sug = (ty && ty.services || []).map(function (x) {
+        return btn('+ ' + x, function () { var cur = TIDY.splitList(sta.value).map(function (y) { return y.toLowerCase(); }); if (cur.indexOf(x.toLowerCase()) < 0) sta.value = (sta.value.trim() ? sta.value.trim() + '\n' : '') + x; }, 'chipbtn');
+      });
+      sheet('Your services', [sta, el('p', { class: 'note', text: 'One per line, or separate them with commas. We show each one as a neat card with an icon.' }),
+        sug.length ? el('p', { class: 'lbl', text: 'Ideas (tap to add)' }) : null, sug.length ? el('div', { class: 'chiprow' }, sug) : null], function () {
+        var v = sta.value.trim(); commit(function () { state.f.services = v; });
+      });
+    } else if (what === 'details') {
+      var mk = function (id, label, type, ph, v, extra) { var i = el('input', Object.assign({ type: type, id: id, placeholder: ph, autocomplete: 'off' }, extra || {})); i.value = v || ''; return [el('label', { class: 'lbl', for: id, text: label }), i]; };
+      var lic = mk('d-licence', 'Licence number (optional)', 'text', 'Leave blank if you don’t have one', state.f.licence);
+      var lchk = el('input', { type: 'checkbox', id: 'd-licensed' }); lchk.checked = state.f.licensed === '1';
+      var ar = mk('d-area', 'Area you cover (optional)', 'text', 'For example: Inner West, Parramatta', state.f.area);
+      var yr = mk('d-years', 'Years in business (optional)', 'text', 'For example: 8', state.f.years, { inputmode: 'numeric' });
+      var hr = el('textarea', { id: 'd-hours', placeholder: 'For example:\nMon to Fri 7am to 5pm\nSat 8am to 12pm' }); hr.value = state.f.hours || '';
+      sheet('Your details', [el('p', { class: 'note', text: 'Only fill in what’s true. Anything you leave blank doesn’t show on your page.' }),
+        lic[0], lic[1], el('label', { class: 'toggle', for: 'd-licensed' }, el('span', { text: 'Show “Licensed” (only if you hold the licence your work needs)' }), lchk),
+        ar[0], ar[1], yr[0], yr[1], el('label', { class: 'lbl', for: 'd-hours', text: 'Opening hours (optional)' }), hr], function () {
+        commit(function () {
+          state.f.licence = lic[1].value.trim(); state.f.licensed = lchk.checked ? '1' : '';
+          state.f.area = ar[1].value.trim(); state.f.years = TIDY.tidyYears(yr[1].value); state.f.hours = hr.value.trim();
+        });
+      });
+    } else if (what === 'reviews') {
+      var tyR = typeOf(state), rv = (state.rv || []).slice(0, 3), rows = [];
+      while (rv.length < 3) rv.push({ t: '', n: '' });
+      var on = el('input', { type: 'checkbox', id: 'rv-on' }); on.checked = !!state.rvOn;
+      var body = [el('label', { class: 'toggle', for: 'rv-on' }, el('span', { text: 'Show reviews on my page' }), on)];
+      if (tyR && tyR.regulated) body.push(el('p', { class: 'warnline', text: 'Check your professional body’s advertising rules first. Many don’t allow testimonials at all.' }));
+      rv.forEach(function (r, n) {
+        var tx = el('textarea', { id: 'rv-t-' + n, placeholder: '[Your customer’s words here]', 'aria-label': 'Review ' + (n + 1) }); tx.value = r.t || '';
+        var nm = el('input', { type: 'text', id: 'rv-n-' + n, placeholder: '[Customer’s first name]', 'aria-label': 'Customer’s first name ' + (n + 1) }); nm.value = r.n || '';
+        rows.push([tx, nm]); body.push(el('div', { class: 'rv-edit' }, el('p', { class: 'lbl', text: 'Review ' + (n + 1) }), tx, nm));
+      });
+      body.push(el('p', { class: 'rights', id: 'reviews-rule', text: 'Only add real reviews from real customers.' }));
+      sheet('Customer reviews', body, function () {
+        commit(function () {
+          state.rvOn = on.checked;
+          state.rv = rows.map(function (x) { return { t: x[0].value.trim().slice(0, 600), n: x[1].value.trim().slice(0, 60) }; }).filter(function (x) { return x.t; });
+        });
+      });
+    } else if (what === 'bt') {
+      var cur = state.bt;
+      var close = sheet('Business type', [el('p', { class: 'note', text: 'Changes the starter picture, section names and button words. Your own words stay.' }),
+        typePicker(function (ty2, other) {
+          close();
+          commit(function () {
+            state.bt = ty2.id; state.btl = ty2.id === 'other' ? (other || '') : '';
+            if (!state.f.services) state.f.services = (ty2.services || []).join('\n');
+            if (ty2.reviewsOff && !(state.rv && state.rv.length)) state.rvOn = false;
+          });
+        }, cur)], null);
     } else if (what === 'colour') {
       var sw = el('div', { class: 'swatches' }, PAL.map(function (p) {
         return el('button', { type: 'button', class: 'swatch', 'aria-pressed': String(state.c === p.id), style: 'background:' + p.accent + ';color:' + p.accentText,
@@ -558,6 +864,8 @@
     var f = {}; for (var k in state.f) if (state.f[k]) f[k] = String(state.f[k]).slice(0, 2000);
     var d = { v: 1, id: state.id, t: state.t, c: state.c, f: f, b: { type: state.b.type, value: state.b.value || '' } };
     if (state.tr) d.tr = state.tr;
+    if (state.bt) { d.bt = state.bt; if (state.btl) d.btl = String(state.btl).slice(0, 60); }
+    if (state.rvOn) { d.rvOn = 1; var rv = (state.rv || []).filter(function (r) { return r && r.t; }).slice(0, 6).map(function (r) { return { t: String(r.t).slice(0, 600), n: String(r.n || '').slice(0, 60) }; }); if (rv.length) d.rv = rv; }
     var online = (state.p || []).slice(0, 4).map(function (u) { return PH && CFG.auth && PH.ownedPath(u, CFG.auth.supabaseUrl) ? u : ''; });
     while (online.length && !online[online.length - 1]) online.pop();
     if (online.length) d.p = online;
@@ -597,7 +905,7 @@
   function banList() {
     return el('ul', {}, ['Crypto or digital coins and tokens', 'Trading signals, trading bots or copy-trading', 'Financial products or financial advice', 'Gambling or betting',
       'Adult content', 'Weapons', 'Scams or get-rich-quick schemes', 'Multi-level marketing (MLM)', 'Anything that needs a licence you don’t have',
-      'Fake or copied goods, or other people’s brand names', 'Anything on Stripe’s restricted businesses list'].map(function (x) { return el('li', { text: x }); }));
+      'Fake or copied goods, or other people’s brand names', 'Fake, paid-for or made-up reviews or testimonials, or awards, licences or memberships you don’t hold', 'Anything on Stripe’s restricted businesses list'].map(function (x) { return el('li', { text: x }); }));
   }
   async function downloadPage() {
     var site = renderSite(state, { edit: false, pro: isPro() }), imgs = site.querySelectorAll('img');
@@ -615,7 +923,7 @@
 
   /* ---------- viewer (someone opened a link) ---------- */
   async function viewer(code) {
-    document.body.classList.add('viewing');
+    document.body.classList.add('viewing'); savedEl.textContent = ''; savedEl.className = 'saved';
     await manifestReady;
     var d;
     try { d = await unpack(code); } catch (e) { d = null; }
@@ -627,14 +935,23 @@
       screen(el('div', { class: 'pad' }, el('h1', { text: 'This page has been turned off' }), el('p', { text: 'Makerman Services turned this page off because it broke the rules for what can be shared.' }), el('a', { href: 'terms.html#cant-sell', text: 'See the rules' })));
       return;
     }
-    var f = {}; if (d.f && typeof d.f === 'object') Object.keys(t.defaults).concat(['payLabel']).forEach(function (k) { if (typeof d.f[k] === 'string') f[k] = d.f[k].slice(0, 2000); });
+    var f = {}; if (d.f && typeof d.f === 'object') Object.keys(t.defaults).concat(['payLabel'], EXTRA_KEYS).forEach(function (k) { if (typeof d.f[k] === 'string') f[k] = d.f[k].slice(0, 2000); });
     var st = { t: t.id, c: palById(d.c).id, f: f, b: { type: (d.b && CT[d.b.type]) ? d.b.type : 'none', value: d.b && typeof d.b.value === 'string' ? d.b.value.slice(0, 120) : '' }, p: [], tr: (typeof d.tr === 'string' && MAN && MAN.trades[d.tr]) ? d.tr : '', pay: { url: typeof d.pay === 'string' ? d.pay : '' } };
+    if (typeof d.bt === 'string' && typeById(d.bt)) { st.bt = d.bt; if (typeof d.btl === 'string') st.btl = d.btl.slice(0, 60); }
+    st.rvOn = d.rvOn === 1;
+    st.rv = Array.isArray(d.rv) ? d.rv.slice(0, 6).filter(function (r) { return r && typeof r.t === 'string'; }).map(function (r) { return { t: r.t.slice(0, 600), n: typeof r.n === 'string' ? r.n.slice(0, 60) : '' }; }) : [];
     if (Array.isArray(d.p) && PH && CFG.auth) for (var pi = 0; pi < 4; pi++) st.p.push(PH.ownedPath(d.p[pi], CFG.auth.supabaseUrl) ? d.p[pi] : '');
     var pro = d.pro === 1;
-    document.title = st.f.name || t.defaults.name;
-    screen(pro ? null : el('div', { class: 'viewer-bar' }, el('span', { text: 'A preview page made with Easy Site Maker (working title).' }), el('a', { href: location.pathname, text: 'Make my own' })),
-      renderSite(st, { edit: false, pro: pro }),
-      el('p', { class: 'pad note' }, 'Report a site: email makermanservices@gmail.com and quote page ', el('b', { text: String(d.id || '').replace(/[^a-f0-9]/g, '') }), '. We will take it down within 1 business day if it breaks the rules.'));
+    document.title = TIDY.tidyName(st.f.name || '') || (typeOf(st) ? typeOf(st).label : t.title);
+    /* Fixed bottom stack: slim preview banner on top, the Call button under it (only when a phone number was given). */
+    var callHref = st.b.type === 'call' ? contactHref(st.b) : '';
+    var stack = (!pro || callHref) ? el('div', { class: 'vstack' },
+      pro ? null : el('div', { class: 'viewer-bar' }, el('span', { text: 'A preview page made with Easy Site Maker (working title).' }), el('a', { href: location.pathname, text: 'Make my own' })),
+      callHref ? el('a', { class: 'callnow', href: callHref }, icon('phone'), el('span', { text: 'Call ' + st.b.value })) : null) : null;
+    if (stack) document.body.classList.add('has-vstack');
+    screen(renderSite(st, { edit: false, pro: pro }),
+      el('p', { class: 'pad note' }, 'Report a site: email makermanservices@gmail.com and quote page ', el('b', { text: String(d.id || '').replace(/[^a-f0-9]/g, '') }), '. We will take it down within 1 business day if it breaks the rules.'), stack);
+    if (stack) requestAnimationFrame(function () { document.body.style.paddingBottom = stack.offsetHeight + 'px'; });
   }
 
   /* ---------- extra screens ---------- */
@@ -758,7 +1075,7 @@
   }
   function accountScreen() {
     var until = formatUntil(account.sub && account.sub.current_period_end);
-    screen(el('h1', { text: 'My account' }), hint('', 'You can change or cancel your plan here at any time.'),
+    screen(el('h1', { text: 'My account' }), hint('', 'To cancel, email makermanservices@gmail.com and we\u2019ll cancel within 1 business day.'),
       el('p', { class: 'note', text: IDENT + ' · makermanservices@gmail.com' }),
       el('p', { text: account.email ? 'Signed in as ' + account.email : 'Not signed in (preview).' }),
       el('div', { class: 'plan' },
@@ -806,7 +1123,7 @@
   function boot2() {
     var h = location.hash;
     if (h.indexOf('#s=') === 0) { viewer(h.slice(3)); return; }
-    document.body.classList.remove('viewing');
+    document.body.classList.remove('viewing'); document.body.classList.remove('has-vstack'); document.body.style.paddingBottom = '';
     account = loadJSON(ACCT) || {};
     if ('pro' in account) delete account.pro;
     var saved = loadJSON(KEY);

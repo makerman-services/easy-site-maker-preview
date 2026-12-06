@@ -455,5 +455,227 @@
    },
    "section": null
   }
+ },
+ "types": {
+  "accountant": {
+   "hero": {
+    "src": "starter-images/types/accountant-hero.jpg",
+    "interim": false,
+    "source_sha256": "46666fd0ac48a11cbfab7de4cf6df91ba432913386fa977523db312e6c283767",
+    "output_sha256": "56a5aa0275888a27973caaaf9f426f73c3b07903b02b6bca41d614ed00611fe6",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "car-detailing": {
+   "hero": {
+    "src": "starter-images/types/car-detailing-hero.jpg",
+    "interim": false,
+    "source_sha256": "f8fca4eb849057c9fae5a1023c7bbe42e262e71845a43c50f99d662a65c18053",
+    "output_sha256": "4ea005d80226df296baf27ca09450467458b5033f8982d8f148c552ac014e0a9",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "carpenter": {
+   "hero": {
+    "src": "starter-images/types/carpenter-hero.jpg",
+    "interim": false,
+    "source_sha256": "a10b0a0f5c4445dd101048b3c0772608d2f734821d2877288304096c6072272c",
+    "output_sha256": "a842de6bf7fa6b56a311219223ecc462e4f90dbdcc16aa2ad3eae4117ba860c9",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "chiro": {
+   "hero": {
+    "src": "starter-images/types/chiro-hero.jpg",
+    "interim": false,
+    "source_sha256": "e5ff77d66e9d20025a0167607040fabb727dcb4e2e8fd049861b44c483b8d799",
+    "output_sha256": "44eafee0416fa9f18017de046ad95ce5dcfb2161110df414a34428fcfdb47300",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "dentist": {
+   "hero": {
+    "src": "starter-images/types/dentist-hero.jpg",
+    "interim": false,
+    "source_sha256": "7035fa4fb62516d9056851373b36d8323d7c7178c07f93032dacd0dbc83a5f29",
+    "output_sha256": "1f0e8836c68481378897d7b70b6a973cd1e7f2b14eb13ddf73b7f619174db42c",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "doctor-gp": {
+   "hero": {
+    "src": "starter-images/types/doctor-gp-hero.jpg",
+    "interim": false,
+    "source_sha256": "43cdfb91b041776dbc0d9333bd0c6ea5a989ee9a16a7d27a2619b167019a3adf",
+    "output_sha256": "b1df00e92fa15ef3b7c55bb89492bfbba5f8664d9f020df89f1a4bb07c1341bd",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "hairdresser-barber": {
+   "hero": {
+    "src": "starter-images/types/hairdresser-barber-hero.jpg",
+    "interim": false,
+    "source_sha256": "f452b7850c71b02487345b32def5da6b82cad29b78f6c154c210a7c106174cae",
+    "output_sha256": "0c58c2f7b26182b6da0b92be896ee7130dee1b76ef9e52006f8f13aaae8f076e",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "it-repair": {
+   "hero": {
+    "src": "starter-images/types/it-repair-hero.jpg",
+    "interim": false,
+    "source_sha256": "859b2f8da071902870656adc26c9d5c969e4d85a54badd94caedc1dea5a45d10",
+    "output_sha256": "0310ac9d8facb62030517c4d3ebfc7878af990541af12d5dcf98014a0fb0034a",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "lawyer": {
+   "hero": {
+    "src": "starter-images/types/lawyer-hero.jpg",
+    "interim": false,
+    "source_sha256": "1013d1c13a7fa78b1ce9d9bdea01dab8f23cc28d719c000c01228f159a9846c1",
+    "output_sha256": "3e0cbd6a6d1a1cd9995612e6c6232a255013c5a20716eb278391d864ab632f27",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "locksmith": {
+   "hero": {
+    "src": "starter-images/types/locksmith-hero.jpg",
+    "interim": false,
+    "source_sha256": "540738749e4354e089a87276360fde52b8894c18b595793cf5b42f0513c50cc0",
+    "output_sha256": "ff403147e2bcfb2aca515998b3282622cab51906c8ecd6de4b77afc594f6d52c",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "mortgage-broker": {
+   "hero": {
+    "src": "starter-images/types/mortgage-broker-hero.jpg",
+    "interim": false,
+    "source_sha256": "1441544874168f2df8504318f23b73a98fa88c0c2d86c4f1570f165f0f501d32",
+    "output_sha256": "4e96f517255edf9985c2fe4da9f4c49e6873ca83f48ea1f8c61614ebde47de91",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "painter": {
+   "hero": {
+    "src": "starter-images/types/painter-hero.jpg",
+    "interim": false,
+    "source_sha256": "787204b444136d1b90e58e4b09f7f155436340a690b60448c2023ae63b1b2f4c",
+    "output_sha256": "bb003912f1ef3c8f41960ce7de78bbfd207b40ab4116aa3f3252ea7548d327bb",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "pest-control": {
+   "hero": {
+    "src": "starter-images/types/pest-control-hero.jpg",
+    "interim": false,
+    "source_sha256": "6fbffaa73213ec48280b67ec3e2ea8370b0546013789c40b14d3e190059b0bb0",
+    "output_sha256": "388a5e43bb3da47ff284a06b74f45a5028b5dd1771bbc9ad07909e62699a9235",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "photographer": {
+   "hero": {
+    "src": "starter-images/types/photographer-hero.jpg",
+    "interim": false,
+    "source_sha256": "637755967775d4bdee35ffb2ed905a69690d348ca747cfed123f82cca69d95d2",
+    "output_sha256": "0494387935821574e144ee72f199ded819e1fa1c11d7b2b2dec9fb9860da7745",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "physio": {
+   "hero": {
+    "src": "starter-images/types/physio-hero.jpg",
+    "interim": false,
+    "source_sha256": "93fdb15e658753e84f41054bb50ce74000b59b7143e91a195b06ecc1aa97e051",
+    "output_sha256": "2f9f08f76f5700640cce28567f83bf1adc7e934f416988504f59f84c64c89a33",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "real-estate": {
+   "hero": {
+    "src": "starter-images/types/real-estate-hero.jpg",
+    "interim": false,
+    "source_sha256": "1bcd765bb9b6098969eb84183a70d8d6815a3996b4a928ee8ae3caecdea1704e",
+    "output_sha256": "2a0b753c4963451283b590ff8f984aa4afab13646c410fcd14ab25a5063e4b08",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "removalist": {
+   "hero": {
+    "src": "starter-images/types/removalist-hero.jpg",
+    "interim": false,
+    "source_sha256": "3efb38868daedce18dbd653ef61437a80daa7feaa577e4029cebbcd9e20c567e",
+    "output_sha256": "78ac2e2b8d1797e8196fb610b2b1ee4dafbba44aff2decdb8ea4b832c00beef0",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "roofer": {
+   "hero": {
+    "src": "starter-images/types/roofer-hero.jpg",
+    "interim": false,
+    "source_sha256": "bc5d24e7a45592fde42e1a632b5527c832e3c56b97c7eef248c17a856f2d73e0",
+    "output_sha256": "50cd26a2eb302e55bbad4939226cfe92dc07a729df015685342c070b81a1fc2c",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "tiler": {
+   "hero": {
+    "src": "starter-images/types/tiler-hero.jpg",
+    "interim": false,
+    "source_sha256": "42af7ef1bd9a6e72dad1274af3f237dc91b894f677efd5e213558185e2c254a0",
+    "output_sha256": "3eb810d16d575061713ddbcb5da9ec2413a97373cb490ebeb0520ff0c6268145",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "tutor": {
+   "hero": {
+    "src": "starter-images/types/tutor-hero.jpg",
+    "interim": false,
+    "source_sha256": "97821a4cd19590e29fb47d3aa36420aab041f08cfd2dfea199dbd08eb0dbafe0",
+    "output_sha256": "c03bfca6bb31e42cf71528a80362e5a900d159181c8626a067301da5f197bb8e",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "vet": {
+   "hero": {
+    "src": "starter-images/types/vet-hero.jpg",
+    "interim": false,
+    "source_sha256": "07d22650c1546046509b82939c294ec25ed446224191048b8f32a3e030058ea9",
+    "output_sha256": "0c5b339e7fa740fee260c2ba210288cbdbb64888c1c90df1474ea5293b492a2d",
+    "width": 1600,
+    "height": 900
+   }
+  },
+  "waterproofer": {
+   "hero": {
+    "src": "starter-images/types/waterproofer-hero.jpg",
+    "interim": false,
+    "source_sha256": "025d5f9e7bf3c70bc9601cabc01e4d621e9c9dc256f727888f1913001d300bab",
+    "output_sha256": "5e483a82af41e7a00e39675cdd501c57710db48b32fd572746a3992ec612d748",
+    "width": 1600,
+    "height": 900
+   }
+  }
  }
 }

@@ -1,0 +1,1342 @@
+{
+ "version": 1,
+ "note": "Business types for the picker. Every field is a starting point the customer can edit. Images: 'hero' is types/<id> when Content's own picture is imported (starter-images/types/<id>-hero.jpg, manifest 'types'), else the nearest existing starter image (trades/<id> or templates/<id>); 'fallback' is used if the types picture is missing. heroLayout 'wide' shows the whole picture with the words below it (subject sits left). Regulated types: neutral words, no outcome or guarantee claims, reviews off by default, and an editor hint (wording list: REGULATED-PLACEHOLDERS.md).",
+ "cta": {
+  "book": "Book now",
+  "call": "Call now",
+  "quote": "Get a quote"
+ },
+ "types": [
+  {
+   "id": "mechanic",
+   "label": "Mechanic",
+   "search": [
+    "mechanic",
+    "car repairs",
+    "auto",
+    "mobile mechanic",
+    "car service"
+   ],
+   "keywords": [
+    "mechanic",
+    "mechanics",
+    "mechanical",
+    "automotive",
+    "tyres",
+    "tyre",
+    "brakes",
+    "logbook",
+    "roadworthy",
+    "rego",
+    "car repairs",
+    "car service",
+    "mobile mechanic"
+   ],
+   "tagline": "Car servicing and repairs",
+   "services": [
+    "Logbook servicing",
+    "Brakes",
+    "Tyres",
+    "Batteries",
+    "Rego checks",
+    "Diagnostics",
+    "Clutch and gearbox"
+   ],
+   "hero": "trades/mechanic",
+   "icon": "wrench",
+   "palette": "slate",
+   "cta": "call",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   }
+  },
+  {
+   "id": "doctor-gp",
+   "label": "Doctor / GP clinic",
+   "search": [
+    "doctor",
+    "gp",
+    "clinic",
+    "medical centre",
+    "general practice"
+   ],
+   "keywords": [
+    "doctor",
+    "gp",
+    "medical",
+    "clinic",
+    "general practice",
+    "bulk billing",
+    "bulk billed"
+   ],
+   "tagline": "General practice clinic",
+   "services": [
+    "General consultations",
+    "Health checks",
+    "Vaccinations",
+    "Children's health",
+    "Women's health",
+    "Men's health"
+   ],
+   "hero": "types/doctor-gp",
+   "icon": "stethoscope",
+   "palette": "teal",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "regulated": true,
+   "reviewsOff": true,
+   "hint": "Check AHPRA's advertising rules before you publish: no testimonials, and no claims about results or that you're the best.",
+   "fallback": "templates/booking"
+  },
+  {
+   "id": "dentist",
+   "label": "Dentist",
+   "search": [
+    "dentist",
+    "dental",
+    "teeth"
+   ],
+   "keywords": [
+    "dentist",
+    "dental",
+    "teeth",
+    "tooth",
+    "orthodontic"
+   ],
+   "tagline": "Dental clinic",
+   "services": [
+    "Check-ups and cleans",
+    "Fillings",
+    "Children's dentistry",
+    "Crowns",
+    "Teeth whitening",
+    "Emergency appointments"
+   ],
+   "hero": "types/dentist",
+   "icon": "tooth",
+   "palette": "teal",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "regulated": true,
+   "reviewsOff": true,
+   "hint": "Check AHPRA's advertising rules before you publish: no testimonials, and no claims about results or that you're the best.",
+   "fallback": "templates/booking"
+  },
+  {
+   "id": "accountant",
+   "label": "Accountant",
+   "search": [
+    "accountant",
+    "tax",
+    "bookkeeper",
+    "bas",
+    "tax agent"
+   ],
+   "keywords": [
+    "accountant",
+    "accounting",
+    "accountants",
+    "tax return",
+    "tax returns",
+    "bas",
+    "bookkeeping",
+    "bookkeeper",
+    "payroll",
+    "tax agent",
+    "smsf"
+   ],
+   "tagline": "Accounting and tax",
+   "services": [
+    "Tax returns",
+    "BAS",
+    "Bookkeeping",
+    "Payroll",
+    "Business structures",
+    "SMSF"
+   ],
+   "hero": "types/accountant",
+   "icon": "calculator",
+   "palette": "ocean",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "regulated": true,
+   "reviewsOff": true,
+   "hint": "If you're a registered tax or BAS agent, check the Tax Practitioners Board rules before you advertise. Don't promise refunds or results.",
+   "fallback": "trades/office",
+   "heroLayout": "wide"
+  },
+  {
+   "id": "lawyer",
+   "label": "Lawyer",
+   "search": [
+    "lawyer",
+    "solicitor",
+    "legal",
+    "law firm",
+    "conveyancing"
+   ],
+   "keywords": [
+    "lawyer",
+    "lawyers",
+    "solicitor",
+    "solicitors",
+    "legal",
+    "law firm",
+    "conveyancing",
+    "conveyancer",
+    "wills"
+   ],
+   "tagline": "Legal services",
+   "services": [
+    "Wills and estates",
+    "Conveyancing",
+    "Family law",
+    "Business contracts",
+    "Employment law",
+    "Leases"
+   ],
+   "hero": "types/lawyer",
+   "icon": "scale",
+   "palette": "night",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "regulated": true,
+   "reviewsOff": true,
+   "hint": "Check your state's legal profession advertising rules before you publish (some states limit personal injury ads). Don't promise outcomes.",
+   "fallback": "trades/office"
+  },
+  {
+   "id": "cleaner",
+   "label": "Cleaner",
+   "search": [
+    "cleaner",
+    "cleaning",
+    "house cleaning",
+    "end of lease"
+   ],
+   "keywords": [
+    "cleaner",
+    "cleaners",
+    "cleaning",
+    "clean",
+    "cleans",
+    "end of lease",
+    "bond clean",
+    "carpet",
+    "carpets",
+    "ovens",
+    "windows"
+   ],
+   "tagline": "House and office cleaning",
+   "services": [
+    "Regular cleans",
+    "End of lease cleans",
+    "Oven cleaning",
+    "Windows",
+    "Carpets",
+    "Office cleaning"
+   ],
+   "hero": "trades/cleaner",
+   "icon": "sparkle",
+   "palette": "teal",
+   "cta": "quote",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   }
+  },
+  {
+   "id": "builder",
+   "label": "Builder",
+   "search": [
+    "builder",
+    "building",
+    "renovations",
+    "extensions"
+   ],
+   "keywords": [
+    "builder",
+    "builders",
+    "building",
+    "renovation",
+    "renovations",
+    "extension",
+    "extensions",
+    "framing",
+    "new homes"
+   ],
+   "tagline": "Building and renovations",
+   "services": [
+    "Renovations",
+    "Extensions",
+    "Decks",
+    "Framing",
+    "New homes",
+    "Repairs"
+   ],
+   "hero": "trades/builder",
+   "icon": "hammer",
+   "palette": "slate",
+   "cta": "quote",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   }
+  },
+  {
+   "id": "waterproofer",
+   "label": "Waterproofer",
+   "search": [
+    "waterproofer",
+    "waterproofing",
+    "membrane",
+    "leaks"
+   ],
+   "keywords": [
+    "waterproofer",
+    "waterproofing",
+    "waterproof",
+    "membrane",
+    "membranes",
+    "balcony",
+    "balconies",
+    "balconys",
+    "shower leaks",
+    "leak",
+    "leaks"
+   ],
+   "tagline": "Waterproofing",
+   "services": [
+    "Bathroom waterproofing",
+    "Balcony waterproofing",
+    "Shower leak repairs",
+    "Membranes",
+    "Re-sealing",
+    "Planter boxes"
+   ],
+   "hero": "types/waterproofer",
+   "icon": "droplet",
+   "palette": "ocean",
+   "cta": "quote",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "trades/plumber"
+  },
+  {
+   "id": "electrician",
+   "label": "Electrician",
+   "search": [
+    "electrician",
+    "sparky",
+    "electrical"
+   ],
+   "keywords": [
+    "electrician",
+    "electricians",
+    "electrical",
+    "sparky",
+    "sparkie",
+    "switchboard",
+    "rewiring",
+    "powerpoints",
+    "lighting"
+   ],
+   "tagline": "Electrical work",
+   "services": [
+    "Powerpoints",
+    "Lighting",
+    "Switchboard upgrades",
+    "Ceiling fans",
+    "Smoke alarms",
+    "Rewiring",
+    "Fault finding"
+   ],
+   "hero": "trades/electrician",
+   "icon": "bolt",
+   "palette": "slate",
+   "cta": "call",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   }
+  },
+  {
+   "id": "plumber",
+   "label": "Plumber",
+   "search": [
+    "plumber",
+    "plumbing",
+    "drains",
+    "hot water"
+   ],
+   "keywords": [
+    "plumber",
+    "plumbers",
+    "plumbing",
+    "drain",
+    "drains",
+    "blocked",
+    "hot water",
+    "gas fitting",
+    "taps",
+    "toilets"
+   ],
+   "tagline": "Plumbing and drains",
+   "services": [
+    "Blocked drains",
+    "Hot water",
+    "Leaking taps",
+    "Toilets",
+    "Gas fitting",
+    "Bathroom plumbing"
+   ],
+   "hero": "trades/plumber",
+   "icon": "pipe",
+   "palette": "ocean",
+   "cta": "call",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   }
+  },
+  {
+   "id": "painter",
+   "label": "Painter",
+   "search": [
+    "painter",
+    "painting",
+    "house painting"
+   ],
+   "keywords": [
+    "painter",
+    "painters",
+    "painting",
+    "repaint",
+    "interior painting",
+    "exterior painting"
+   ],
+   "tagline": "Interior and exterior painting",
+   "services": [
+    "Interior painting",
+    "Exterior painting",
+    "Feature walls",
+    "Fences and decks",
+    "Ceilings",
+    "Touch-ups"
+   ],
+   "hero": "types/painter",
+   "icon": "brush",
+   "palette": "plum",
+   "cta": "quote",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "templates/business"
+  },
+  {
+   "id": "landscaper",
+   "label": "Landscaper / gardener",
+   "search": [
+    "landscaper",
+    "gardener",
+    "gardening",
+    "lawn mowing",
+    "landscaping"
+   ],
+   "keywords": [
+    "landscaper",
+    "landscaping",
+    "gardener",
+    "gardening",
+    "garden",
+    "gardens",
+    "lawn",
+    "lawns",
+    "mowing",
+    "hedges",
+    "turf"
+   ],
+   "tagline": "Gardens and landscaping",
+   "services": [
+    "Lawn mowing",
+    "Garden clean-ups",
+    "Hedging",
+    "Turf laying",
+    "Planting",
+    "Paving"
+   ],
+   "hero": "trades/landscaper",
+   "icon": "leaf",
+   "palette": "forest",
+   "cta": "quote",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   }
+  },
+  {
+   "id": "roofer",
+   "label": "Roofer",
+   "search": [
+    "roofer",
+    "roofing",
+    "gutters",
+    "roof repairs"
+   ],
+   "keywords": [
+    "roofer",
+    "roofers",
+    "roofing",
+    "roof",
+    "roofs",
+    "gutter",
+    "gutters",
+    "tiles",
+    "colorbond"
+   ],
+   "tagline": "Roofing and gutters",
+   "services": [
+    "Roof repairs",
+    "Re-roofing",
+    "Gutters",
+    "Roof restoration",
+    "Leak repairs",
+    "Downpipes"
+   ],
+   "hero": "types/roofer",
+   "icon": "roof",
+   "palette": "slate",
+   "cta": "quote",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "templates/realestate"
+  },
+  {
+   "id": "tiler",
+   "label": "Tiler",
+   "search": [
+    "tiler",
+    "tiling",
+    "tiles"
+   ],
+   "keywords": [
+    "tiler",
+    "tilers",
+    "tiling",
+    "tile",
+    "tiles",
+    "grout",
+    "regrout"
+   ],
+   "tagline": "Wall and floor tiling",
+   "services": [
+    "Bathroom tiling",
+    "Kitchen splashbacks",
+    "Floor tiling",
+    "Outdoor tiling",
+    "Regrouting",
+    "Repairs"
+   ],
+   "hero": "types/tiler",
+   "icon": "grid",
+   "palette": "sunset",
+   "cta": "quote",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "templates/business"
+  },
+  {
+   "id": "carpenter",
+   "label": "Carpenter",
+   "search": [
+    "carpenter",
+    "carpentry",
+    "chippy",
+    "joinery"
+   ],
+   "keywords": [
+    "carpenter",
+    "carpenters",
+    "carpentry",
+    "chippy",
+    "joinery",
+    "doors",
+    "shelves",
+    "pergola"
+   ],
+   "tagline": "Carpentry",
+   "services": [
+    "Decks",
+    "Doors",
+    "Shelving",
+    "Pergolas",
+    "Skirting and trims",
+    "Repairs"
+   ],
+   "hero": "types/carpenter",
+   "icon": "ruler",
+   "palette": "sunset",
+   "cta": "quote",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "templates/quote"
+  },
+  {
+   "id": "locksmith",
+   "label": "Locksmith",
+   "search": [
+    "locksmith",
+    "locks",
+    "keys",
+    "lockout"
+   ],
+   "keywords": [
+    "locksmith",
+    "locksmiths",
+    "lock",
+    "locks",
+    "keys",
+    "lockout",
+    "locked out"
+   ],
+   "tagline": "Locks and keys",
+   "services": [
+    "Lockouts",
+    "Lock changes",
+    "Key cutting",
+    "Re-keying",
+    "Security doors",
+    "Safes"
+   ],
+   "hero": "types/locksmith",
+   "icon": "key",
+   "palette": "night",
+   "cta": "call",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "templates/realestate",
+   "heroLayout": "wide"
+  },
+  {
+   "id": "pest-control",
+   "label": "Pest control",
+   "search": [
+    "pest control",
+    "termites",
+    "exterminator"
+   ],
+   "keywords": [
+    "pest",
+    "pests",
+    "pest control",
+    "termite",
+    "termites",
+    "cockroaches",
+    "spiders",
+    "rodents",
+    "exterminator"
+   ],
+   "tagline": "Pest control",
+   "services": [
+    "General pest treatment",
+    "Termite inspections",
+    "Cockroaches",
+    "Spiders",
+    "Rodents",
+    "Pre-purchase inspections"
+   ],
+   "hero": "types/pest-control",
+   "icon": "bug",
+   "palette": "forest",
+   "cta": "quote",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "templates/realestate"
+  },
+  {
+   "id": "removalist",
+   "label": "Removalist",
+   "search": [
+    "removalist",
+    "removals",
+    "movers",
+    "moving"
+   ],
+   "keywords": [
+    "removalist",
+    "removalists",
+    "removals",
+    "movers",
+    "moving",
+    "furniture removal",
+    "relocation"
+   ],
+   "tagline": "Removals and moving",
+   "services": [
+    "House moves",
+    "Office moves",
+    "Packing",
+    "Furniture moves",
+    "Interstate moves",
+    "Storage"
+   ],
+   "hero": "types/removalist",
+   "icon": "truck",
+   "palette": "ocean",
+   "cta": "quote",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "templates/quote"
+  },
+  {
+   "id": "physio",
+   "label": "Physio",
+   "search": [
+    "physio",
+    "physiotherapist",
+    "physiotherapy"
+   ],
+   "keywords": [
+    "physio",
+    "physiotherapist",
+    "physiotherapy",
+    "rehab",
+    "sports injury"
+   ],
+   "tagline": "Physiotherapy",
+   "services": [
+    "Initial assessments",
+    "Sports physio",
+    "Rehab programs",
+    "Dry needling",
+    "Pilates classes",
+    "Home visits"
+   ],
+   "hero": "types/physio",
+   "icon": "activity",
+   "palette": "teal",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "regulated": true,
+   "reviewsOff": true,
+   "hint": "Check AHPRA's advertising rules before you publish: no testimonials, and no claims about results or that you're the best.",
+   "fallback": "templates/booking"
+  },
+  {
+   "id": "chiro",
+   "label": "Chiropractor",
+   "search": [
+    "chiro",
+    "chiropractor",
+    "chiropractic"
+   ],
+   "keywords": [
+    "chiro",
+    "chiropractor",
+    "chiropractic"
+   ],
+   "tagline": "Chiropractic clinic",
+   "services": [
+    "Initial consultations",
+    "Follow-up visits",
+    "Posture assessments",
+    "Home exercise programs",
+    "Work and desk set-up advice"
+   ],
+   "hero": "types/chiro",
+   "icon": "spine",
+   "palette": "teal",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "regulated": true,
+   "reviewsOff": true,
+   "hint": "Check AHPRA's advertising rules before you publish: no testimonials, and no claims about results or that you're the best.",
+   "fallback": "templates/booking"
+  },
+  {
+   "id": "vet",
+   "label": "Vet",
+   "search": [
+    "vet",
+    "veterinary",
+    "animal hospital"
+   ],
+   "keywords": [
+    "vet",
+    "vets",
+    "veterinary",
+    "veterinarian",
+    "animal hospital",
+    "desexing",
+    "pet vaccinations"
+   ],
+   "tagline": "Veterinary clinic",
+   "services": [
+    "Check-ups",
+    "Vaccinations",
+    "Desexing",
+    "Dental care",
+    "Microchipping",
+    "Surgery"
+   ],
+   "hero": "types/vet",
+   "icon": "paw",
+   "palette": "forest",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "regulated": true,
+   "reviewsOff": true,
+   "hint": "Check your state's veterinary board advertising rules before you publish. Don't promise results or cures.",
+   "fallback": "templates/booking"
+  },
+  {
+   "id": "hairdresser-barber",
+   "label": "Hairdresser / barber",
+   "search": [
+    "hairdresser",
+    "barber",
+    "hair salon",
+    "haircut"
+   ],
+   "keywords": [
+    "hairdresser",
+    "hairdressers",
+    "barber",
+    "barbers",
+    "haircut",
+    "haircuts",
+    "hair",
+    "fades",
+    "colour",
+    "blow dry"
+   ],
+   "tagline": "Hair salon",
+   "services": [
+    "Cuts",
+    "Colour",
+    "Blow-dries",
+    "Fades",
+    "Beard trims",
+    "Kids' cuts"
+   ],
+   "hero": "types/hairdresser-barber",
+   "icon": "scissors",
+   "palette": "berry",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "templates/salon"
+  },
+  {
+   "id": "beauty",
+   "label": "Beauty / nails",
+   "search": [
+    "beauty",
+    "nails",
+    "nail salon",
+    "lashes",
+    "brows"
+   ],
+   "keywords": [
+    "beauty",
+    "nails",
+    "nail",
+    "manicure",
+    "pedicure",
+    "lashes",
+    "brows",
+    "waxing",
+    "facial",
+    "facials",
+    "spa"
+   ],
+   "tagline": "Beauty and nails",
+   "services": [
+    "Manicures",
+    "Pedicures",
+    "Gel nails",
+    "Lashes",
+    "Brows",
+    "Waxing",
+    "Facials"
+   ],
+   "hero": "trades/beauty",
+   "icon": "sparkle",
+   "palette": "berry",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   }
+  },
+  {
+   "id": "personal-trainer",
+   "label": "Personal trainer",
+   "search": [
+    "personal trainer",
+    "pt",
+    "fitness",
+    "gym"
+   ],
+   "keywords": [
+    "personal trainer",
+    "trainer",
+    "fitness",
+    "gym",
+    "bootcamp",
+    "strength",
+    "weight loss",
+    "pt sessions"
+   ],
+   "tagline": "Personal training",
+   "services": [
+    "One-on-one sessions",
+    "Small group training",
+    "Outdoor bootcamps",
+    "Strength programs",
+    "Online coaching"
+   ],
+   "hero": "templates/coach",
+   "icon": "dumbbell",
+   "palette": "sunset",
+   "cta": "book",
+   "labels": {
+    "services": "Sessions",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   }
+  },
+  {
+   "id": "tutor",
+   "label": "Tutor",
+   "search": [
+    "tutor",
+    "tutoring",
+    "lessons",
+    "homework help"
+   ],
+   "keywords": [
+    "tutor",
+    "tutors",
+    "tutoring",
+    "lessons",
+    "homework",
+    "maths",
+    "english",
+    "hsc",
+    "selective",
+    "naplan"
+   ],
+   "tagline": "Tutoring",
+   "services": [
+    "Maths",
+    "English",
+    "Science",
+    "Reading and writing",
+    "Exam preparation",
+    "Homework help"
+   ],
+   "hero": "types/tutor",
+   "icon": "book",
+   "palette": "ocean",
+   "cta": "book",
+   "labels": {
+    "services": "Subjects",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "templates/linkbio",
+   "heroLayout": "wide"
+  },
+  {
+   "id": "photographer",
+   "label": "Photographer",
+   "search": [
+    "photographer",
+    "photography",
+    "photos"
+   ],
+   "keywords": [
+    "photographer",
+    "photography",
+    "photos",
+    "photo shoot",
+    "headshots",
+    "portraits",
+    "weddings"
+   ],
+   "tagline": "Photography",
+   "services": [
+    "Portraits",
+    "Family photos",
+    "Events",
+    "Headshots",
+    "Products",
+    "Real estate photos"
+   ],
+   "hero": "types/photographer",
+   "icon": "camera",
+   "palette": "night",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "templates/portfolio"
+  },
+  {
+   "id": "cafe",
+   "label": "Cafe / restaurant",
+   "search": [
+    "cafe",
+    "restaurant",
+    "coffee",
+    "takeaway",
+    "bistro"
+   ],
+   "keywords": [
+    "cafe",
+    "café",
+    "coffee",
+    "restaurant",
+    "takeaway",
+    "espresso",
+    "brunch",
+    "bistro",
+    "diner",
+    "pizza"
+   ],
+   "tagline": "Cafe and kitchen",
+   "services": [
+    "Coffee",
+    "Breakfast",
+    "Lunch",
+    "Takeaway",
+    "Catering",
+    "Sweets"
+   ],
+   "hero": "templates/cafe",
+   "icon": "cup",
+   "palette": "sunset",
+   "cta": "book",
+   "labels": {
+    "services": "On the menu",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   }
+  },
+  {
+   "id": "real-estate",
+   "label": "Real estate agent",
+   "search": [
+    "real estate",
+    "property",
+    "agent",
+    "property management"
+   ],
+   "keywords": [
+    "real estate",
+    "realestate",
+    "property management",
+    "property manager",
+    "sales agent",
+    "appraisal",
+    "appraisals"
+   ],
+   "tagline": "Real estate",
+   "services": [
+    "Property sales",
+    "Property management",
+    "Rental appraisals",
+    "Sales appraisals",
+    "Auctions",
+    "Leasing"
+   ],
+   "hero": "types/real-estate",
+   "icon": "house",
+   "palette": "night",
+   "cta": "call",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Areas we cover",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "regulated": true,
+   "reviewsOff": true,
+   "hint": "Show your licence and agency details as your state requires, and check your state's rules on advertising prices. Don't promise sale prices or results.",
+   "fallback": "templates/realestate"
+  },
+  {
+   "id": "mortgage-broker",
+   "label": "Mortgage broker",
+   "search": [
+    "mortgage broker",
+    "home loans",
+    "finance broker",
+    "refinance"
+   ],
+   "keywords": [
+    "mortgage",
+    "mortgages",
+    "broker",
+    "home loan",
+    "home loans",
+    "refinance",
+    "refinancing",
+    "finance broker"
+   ],
+   "tagline": "Home loans and finance",
+   "services": [
+    "Home loans",
+    "Refinancing",
+    "First home buyers",
+    "Investment loans",
+    "Construction loans",
+    "Business loans"
+   ],
+   "hero": "types/mortgage-broker",
+   "icon": "percent",
+   "palette": "forest",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Where to find us",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "regulated": true,
+   "reviewsOff": true,
+   "hint": "Show your Australian Credit Licence or credit representative number. Don't promise approval, rates or savings.",
+   "fallback": "trades/office",
+   "heroLayout": "wide"
+  },
+  {
+   "id": "it-repair",
+   "label": "IT repair",
+   "search": [
+    "it repair",
+    "computer repair",
+    "phone repair",
+    "tech support"
+   ],
+   "keywords": [
+    "computer",
+    "computers",
+    "laptop",
+    "laptops",
+    "it support",
+    "tech support",
+    "phone repair",
+    "screen repair",
+    "data recovery",
+    "networking",
+    "wifi"
+   ],
+   "tagline": "Computer and phone repairs",
+   "services": [
+    "Computer repairs",
+    "Phone screen repairs",
+    "Virus removal",
+    "Data recovery",
+    "Wi-Fi and networks",
+    "New computer set-up"
+   ],
+   "hero": "types/it-repair",
+   "icon": "laptop",
+   "palette": "slate",
+   "cta": "call",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "trades/office"
+  },
+  {
+   "id": "car-detailing",
+   "label": "Car detailing",
+   "search": [
+    "car detailing",
+    "detailing",
+    "car wash",
+    "car cleaning"
+   ],
+   "keywords": [
+    "detailing",
+    "detailer",
+    "car wash",
+    "car detailing",
+    "car cleaning",
+    "paint correction",
+    "ceramic coating",
+    "interior clean"
+   ],
+   "tagline": "Car detailing",
+   "services": [
+    "Interior detail",
+    "Exterior wash and polish",
+    "Paint correction",
+    "Ceramic coating",
+    "Engine bay clean",
+    "Mobile detailing"
+   ],
+   "hero": "types/car-detailing",
+   "icon": "car",
+   "palette": "night",
+   "cta": "book",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "fallback": "trades/mechanic"
+  },
+  {
+   "id": "other",
+   "label": "Other",
+   "search": [
+    "other",
+    "something else"
+   ],
+   "keywords": [],
+   "tagline": "",
+   "services": [],
+   "hero": "templates/business",
+   "icon": "check",
+   "palette": "ocean",
+   "cta": "call",
+   "labels": {
+    "services": "Services",
+    "about": "About us",
+    "area": "Service area",
+    "hours": "Opening hours",
+    "reviews": "What customers say"
+   },
+   "generic": true
+  }
+ ]
+}
