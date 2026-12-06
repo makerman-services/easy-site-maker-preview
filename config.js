@@ -9,7 +9,7 @@ window.ESM_CONFIG = {
     resetEmails: false           // OFF: no password-reset emails. Same rule.
   },
   pay: {
-    testCheckoutUrl: ''          // Stripe TEST-mode Payment Link for the Pro (test) checkout. Test mode only.
+    testCheckoutUrl: 'https://buy.stripe.com/test_5kQ3cubdR65uaCS5rsdjO00'  // TEST Payment Link only. Never a live link, never a key.
   },
   freeHostName: 'makerman-services.github.io'
 };

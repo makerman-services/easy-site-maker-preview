@@ -518,12 +518,12 @@
       el('div', { class: 'plan' }, el('h2', { text: 'Free' }), el('p', { text: 'No cost' }),
         el('ul', {}, ['6 starting points', 'Tap to change words, colours and photos', 'Your free link to share', 'A small “Made with Easy Site Maker” note on your page'].map(function (x) { return el('li', { text: x }); }))),
       el('div', { class: 'plan' }, el('h2', {}, 'Pro ', el('span', { class: 'badge', text: 'Pro' })),
-        el('p', { style: 'font-size:22px;font-weight:800', text: 'A$— (AUD) per month (price set by Marketing)' }),
+        el('p', { style: 'font-size:22px;font-weight:800', text: 'A$1.00 (AUD) per month (placeholder test amount, price set by Marketing)' }),
         el('ul', {}, ['A Pay button that uses your own Stripe Payment Link', 'Use your own web address', '6 more starting points (cafe menu, tradie quotes, salon, classes, home for sale, clubs)', 'No “Made with” note on your page'].map(function (x) { return el('li', { text: x }); })),
         el('p', { style: 'font-weight:700', text: 'Renews automatically every month until you cancel. Cancel any time online from your account page, and you keep Pro until the end of the period you paid for. No exit fees.' }),
         el('p', { class: 'note', text: 'Your rights under the Australian Consumer Law are not affected. If the service has a major failure you can choose a refund.' }),
-        el('label', { class: 'toggle', for: 'pro-toggle' }, el('span', { text: 'Upgrade (test) — turns on Pro on this phone only, no payment' }), tog),
-        CFG.pay && CFG.pay.testCheckoutUrl && PAY_RE.test(CFG.pay.testCheckoutUrl) ? el('a', { class: 'btn', href: CFG.pay.testCheckoutUrl, target: '_blank', rel: 'noopener', id: 'pro-test-checkout' }, 'Try the Pro checkout (TEST, no real money)') : null),
+        CFG.pay && CFG.pay.testCheckoutUrl && PAY_RE.test(CFG.pay.testCheckoutUrl) ? el('a', { class: 'btn primary', href: CFG.pay.testCheckoutUrl, target: '_blank', rel: 'noopener noreferrer', id: 'pro-test-checkout' }, 'Upgrade (TEST checkout — A$1.00 (AUD) placeholder, no real charge)') : el('p', { class: 'note', text: 'The test checkout is not wired yet.' }),
+        el('label', { class: 'toggle', for: 'pro-toggle' }, el('span', { text: 'Turn on Pro on this phone only (no payment)' }), tog)),
       el('p', {}, el('a', { href: 'terms.html', text: 'Terms (draft)' }), ' · ', el('a', { href: 'privacy.html', text: 'Privacy notice (draft)' })),
       btn('Back', back, 'primary'));
   }
